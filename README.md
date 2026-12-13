@@ -32,7 +32,9 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open http://127.0.0.1:5000 in a browser on the shared screen.
+Then open http://127.0.0.1:5050 in a browser on the shared screen. Port 5050 is used because port 5000 conflicts with AirPlay on macOS.
+
+Check configuration status at http://127.0.0.1:5050/api/status (reports whether the API key is set and which models are configured; the key itself is never returned).
 
 ## Status
 
