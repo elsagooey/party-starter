@@ -5,6 +5,7 @@ import json
 import os
 import random
 import re
+import time
 from pathlib import Path
 
 from openai import OpenAI
@@ -567,6 +568,7 @@ def run_round(
     vibe: str = "chill",
     theme: str | None = None,
     used_items: list[str] | None = None,
+    critic_on: bool = True,
 ) -> dict:
     """Orchestrator: generator drafts a round, critic scores it, generator rewrites.
 
@@ -575,12 +577,51 @@ def run_round(
     feedback go back to the generator for a rewrite, up to MAX_REWRITES times. The best
     valid draft is kept (drafts without problems beat drafts with problems, then the
     highest average wins; ties go to the earlier draft).
-, shuffled>, "scores": <its scores or None>, "trace": [...]},
-    where each trace entry has the draft number, scores, verdict, feedback, and whether
-    it was kept. The kept draft is shuffled in code (see shuffle_round) so positions and
-    indexes are randomtrace entry has the draft number, scores, verdict, feedback, and whether
-    it was kept. Raises only if the very first draft cannot be generated.
+
+    With critic_on=False the critic and rewrites are skipped: the first valid draft
+    from the generator is used as-is (generate_round already validates it).
+
+    Returns {"round", "scores", "trace", "critic_on", "drafts", "seconds"}:
+      - round: the kept draft, shuffled in code (see shuffle_round) so positions and
+        indexes are random
+      - scores: the kept draft's scores, or None if it was not scored
+      - trace: one entry per draft with its scores, verdict, feedback, and whether it
+        was kept
+      - critic_on: whether the critic was used
+      - drafts: number of drafts the generator produced
+      - seconds: total wall-clock generation time, including critic calls and shuffling
+
+    Raises only if the very first draft cannot be generated.
     """
+    started = time.perf_counter()
+
+    if not critic_on:
+        draft = generate_round(
+            mode,
+            player_count=player_count,
+            vibe=vibe,
+            theme=theme,
+            used_items=used_items,
+        )
+        trace = [
+            {
+                "draft": 1,
+                "kind": "initial",
+                "scores": None,
+                "verdict": "critic_off",
+                "feedback": None,
+                "kept": True,
+            }
+        ]
+        return {
+            "round": shuffle_round(mode, draft, player_count),
+            "scores": None,
+            "trace": trace,
+            "critic_on": False,
+            "drafts": 1,
+            "seconds": round(time.perf_counter() - started, 2),
+        }
+
     drafts: list[tuple[dict, dict | None, dict]] = []  # (round, scores, trace entry)
     trace: list[dict] = []
     previous_draft: dict | None = None
@@ -634,7 +675,14 @@ def run_round(
         item["kept"] = item is best_entry
     # Shuffle only the final round; the critic scored the model's original order.
     best_round = shuffle_round(mode, best_round, player_count)
-    return {"round": best_round, "scores": best_scores, "trace": trace}
+    return {
+        "round": best_round,
+        "scores": best_scores,
+        "trace": trace,
+        "critic_on": True,
+        "drafts": len(drafts),
+        "seconds": round(time.perf_counter() - started, 2),
+    }
 
 
 def ask_model(model: str | None, prompt: str) -> str:
