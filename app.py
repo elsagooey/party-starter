@@ -3,9 +3,9 @@
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
-from agents import ask_model
+from agents import MODES, ask_model, generate_round
 
 load_dotenv()
 
@@ -37,6 +37,31 @@ def test_models():
         except Exception as exc:  # report the error instead of crashing
             results[role] = f"Error: {exc}"
     return jsonify(results)
+
+
+@app.route("/api/round", methods=["POST"])
+def create_round():
+    data = request.get_json(silent=True) or {}
+    mode = data.get("mode")
+    players = data.get("players") or []
+    vibe = data.get("vibe") or "chill"
+    theme = data.get("theme") or None
+
+    if mode not in MODES:
+        return jsonify({"error": f"mode must be one of: {', '.join(MODES)}"}), 400
+    if not isinstance(players, list) or not players:
+        return jsonify({"error": "players must be a non-empty list of names"}), 400
+
+    try:
+        round_data = generate_round(
+            mode,
+            player_count=len(players),
+            vibe=vibe,
+            theme=theme,
+        )
+    except Exception as exc:  # report the error instead of crashing
+        return jsonify({"error": str(exc)}), 500
+    return jsonify(round_data)
 
 
 if __name__ == "__main__":
