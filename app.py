@@ -47,6 +47,7 @@ def create_round():
     vibe = data.get("vibe") or "chill"
     theme = data.get("theme") or None
     critic_on = data.get("critic_on", True)
+    used_items = data.get("used_items") or []
 
     if mode not in MODES:
         return jsonify({"error": f"mode must be one of: {', '.join(MODES)}"}), 400
@@ -54,6 +55,10 @@ def create_round():
         return jsonify({"error": "players must be a non-empty list of names"}), 400
     if not isinstance(critic_on, bool):
         return jsonify({"error": "critic_on must be true or false"}), 400
+    if not isinstance(used_items, list) or not all(isinstance(i, str) for i in used_items):
+        return jsonify({"error": "used_items must be a list of strings"}), 400
+    # Keep the prompt bounded: trim, drop blanks, cap length and count.
+    used_items = [i.strip()[:300] for i in used_items if i.strip()][-100:]
 
     try:
         result = run_round(
@@ -61,6 +66,7 @@ def create_round():
             player_count=len(players),
             vibe=vibe,
             theme=theme,
+            used_items=used_items or None,
             critic_on=critic_on,
         )
     except Exception as exc:  # report the error instead of crashing

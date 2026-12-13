@@ -134,67 +134,90 @@ input::placeholder {
 textarea:focus-visible,
 input[type="text"]:focus-visible,
 button:focus-visible,
-.choice input:focus-visible + .choice-body,
 .chip input:focus-visible + span,
 .toggle input:focus-visible + .toggle-track {
     outline: 0.2rem solid var(--accent-2);
     outline-offset: 0.2rem;
 }
 
-/* ---------- Game picker ---------- */
+/* ---------- Game menu ---------- */
 
-.choice-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.9rem;
+.menu-head {
+    text-align: center;
 }
 
-.choice input,
+.menu-title {
+    margin: 0;
+    font-size: 2.2rem;
+    color: var(--accent-2);
+}
+
+.menu-head .hint {
+    margin: 0.3rem 0 0;
+    font-size: 1rem;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+}
+
+.game-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 14rem;
+    padding: 1.6rem 1.2rem;
+    text-align: center;
+    color: var(--fg);
+    background: var(--panel);
+    border: 0.2rem solid var(--panel-border);
+    border-radius: 1.4rem;
+    transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.game-card:hover,
+.game-card:focus-visible {
+    transform: translateY(-0.25rem);
+    background: rgba(255, 110, 199, 0.2);
+    border-color: var(--accent);
+    box-shadow: 0 0 1.6rem rgba(255, 110, 199, 0.5);
+}
+
+.game-emoji {
+    font-size: 4rem;
+    line-height: 1;
+}
+
+.game-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.game-desc {
+    font-size: 1.1rem;
+    color: var(--muted);
+}
+
+.menu-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.menu-actions .hint {
+    margin: 0;
+}
+
 .chip input,
 .toggle input {
     position: absolute;
     opacity: 0;
     pointer-events: none;
-}
-
-.choice {
-    position: relative;
-    display: block;
-    cursor: pointer;
-}
-
-.choice-body {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    height: 100%;
-    padding: 0.8rem 0.6rem;
-    text-align: center;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: var(--radius);
-    transition: transform 0.12s, background 0.12s, border-color 0.12s;
-}
-
-.choice:hover .choice-body {
-    transform: translateY(-0.1rem);
-}
-
-.choice-emoji {
-    font-size: 1.8rem;
-}
-
-.choice-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-
-.choice input:checked + .choice-body {
-    background: rgba(255, 110, 199, 0.25);
-    border-color: var(--accent);
-    box-shadow: 0 0 1.2rem rgba(255, 110, 199, 0.45);
 }
 
 /* ---------- Vibe chips ---------- */
@@ -353,6 +376,104 @@ button:disabled {
     }
 }
 
+/* ---------- Who's the Imposter: pass the laptop + secret card ---------- */
+
+/* The title is hidden on these screens, so center the content in the viewport. */
+#pass,
+#card,
+#discussion {
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    min-height: calc(100vh - 2.5rem);
+}
+
+.pass-step {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pass-text {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.pass-name {
+    margin: 0;
+    max-width: 100%;
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--accent);
+    text-shadow: 0 0 1.5rem rgba(255, 110, 199, 0.6);
+    overflow-wrap: anywhere;
+}
+
+.card-for {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent-2);
+}
+
+.secret-card {
+    width: min(40rem, 100%);
+    padding: 1.6rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    text-align: center;
+    background: rgba(94, 242, 255, 0.12);
+    border: 0.2rem solid var(--accent-2);
+    border-radius: 1.4rem;
+    box-shadow: 0 0 1.6rem rgba(94, 242, 255, 0.35);
+}
+
+.secret-card.imposter {
+    background: rgba(255, 90, 90, 0.16);
+    border-color: var(--danger);
+    box-shadow: 0 0 1.8rem rgba(255, 90, 90, 0.5);
+}
+
+.card-role {
+    margin: 0 0 0.6rem;
+    font-size: 2.4rem;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--danger);
+}
+
+.card-label {
+    margin: 0.6rem 0 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.card-value {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.card-detail {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.secret-card.imposter .card-detail {
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
 /* ---------- Wide screens: two columns so setup fits on one projector screen ---------- */
 
 @media (min-width: 1100px) {
@@ -360,7 +481,6 @@ button:disabled {
         display: grid;
         grid-template-columns: 1fr 1fr;
         grid-template-areas:
-            "game    game"
             "players vibe"
             "players theme"
             "players critic"
@@ -370,7 +490,6 @@ button:disabled {
         row-gap: 0.9rem;
     }
 
-    .field-game { grid-area: game; }
     .field-players { grid-area: players; display: flex; flex-direction: column; }
     .field-vibe { grid-area: vibe; }
     .field-theme { grid-area: theme; }
@@ -384,11 +503,29 @@ button:disabled {
     }
 }
 
+/* ---------- Short screens: shrink the imposter screens so they never scroll ---------- */
+
+@media (max-height: 760px) {
+    .pass-text { font-size: 1.5rem; }
+    .pass-name { font-size: 3.2rem; }
+    .secret-card { padding: 1rem 1.4rem; }
+    .card-role { font-size: 1.9rem; margin-bottom: 0.3rem; }
+    .card-value { font-size: 1.5rem; }
+    .card-detail { font-size: 2.2rem; }
+    .secret-card.imposter .card-detail { font-size: 1.4rem; }
+    #pass button.primary,
+    #card button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
+}
+
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 640px) {
-    .choice-row {
+    .game-grid {
         grid-template-columns: 1fr;
+    }
+
+    .game-card {
+        min-height: 0;
     }
 
     h1 {

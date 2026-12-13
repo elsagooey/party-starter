@@ -8,40 +8,13 @@
 </head>
 <body>
     <main id="app">
-        <header class="hero">
+        <header id="hero" class="hero">
             <h1>Party Starter</h1>
             <p class="subtitle">AI-powered icebreaker games for the whole room.</p>
         </header>
 
         <!-- Setup screen -->
         <form id="setup" class="screen" novalidate>
-            <section class="field field-game">
-                <h2 id="game-label">Game</h2>
-                <div class="choice-row" role="radiogroup" aria-labelledby="game-label">
-                    <label class="choice">
-                        <input type="radio" name="mode" value="imposter" checked>
-                        <span class="choice-body">
-                            <span class="choice-emoji" aria-hidden="true">🕵️</span>
-                            <span class="choice-title">Who's the Imposter</span>
-                        </span>
-                    </label>
-                    <label class="choice">
-                        <input type="radio" name="mode" value="two_truths">
-                        <span class="choice-body">
-                            <span class="choice-emoji" aria-hidden="true">🤥</span>
-                            <span class="choice-title">Two Truths and a Lie</span>
-                        </span>
-                    </label>
-                    <label class="choice">
-                        <input type="radio" name="mode" value="trivia">
-                        <span class="choice-body">
-                            <span class="choice-emoji" aria-hidden="true">🧠</span>
-                            <span class="choice-title">Trivia</span>
-                        </span>
-                    </label>
-                </div>
-            </section>
-
             <section class="field field-players">
                 <h2><label for="players">Players</label></h2>
                 <p class="hint">One name per line. <span id="player-count">0 players</span></p>
@@ -75,21 +48,89 @@
 
             <p id="error" class="error" role="alert" hidden></p>
 
-            <button id="start" class="primary" type="submit">Start the party</button>
+            <button id="start" class="primary" type="submit">Pick a game</button>
         </form>
+
+        <!-- Game menu -->
+        <section id="menu" class="screen" hidden>
+            <div class="menu-head">
+                <h2 class="menu-title">Pick a game</h2>
+                <p id="menu-summary" class="hint"></p>
+            </div>
+
+            <div class="game-grid">
+                <button class="game-card" type="button" data-mode="imposter">
+                    <span class="game-emoji" aria-hidden="true">🕵️</span>
+                    <span class="game-title">Who's the Imposter</span>
+                    <span class="game-desc">Everyone gets a secret word except one sneaky imposter.</span>
+                </button>
+                <button class="game-card" type="button" data-mode="two_truths">
+                    <span class="game-emoji" aria-hidden="true">🤥</span>
+                    <span class="game-title">AI Two Truths &amp; a Lie</span>
+                    <span class="game-desc">Two weird-but-real facts and one fake. Spot the lie.</span>
+                </button>
+                <button class="game-card" type="button" data-mode="trivia">
+                    <span class="game-emoji" aria-hidden="true">🧠</span>
+                    <span class="game-title">Custom Trivia</span>
+                    <span class="game-desc">Five questions on your theme, from easy to brutal.</span>
+                </button>
+            </div>
+
+            <div class="menu-actions">
+                <p id="used-note" class="hint"></p>
+                <button id="edit-setup" class="secondary" type="button">Change players or settings</button>
+            </div>
+        </section>
 
         <!-- Loading screen -->
         <section id="loading" class="screen center" hidden aria-live="polite">
             <div class="spinner" aria-hidden="true"></div>
-            <p class="big" id="loading-text">Cooking up a round...</p>
+            <p class="big" id="loading-draft">🎩 The Game Master is drafting...</p>
+            <p class="big" id="loading-review">🧐 The critic is reviewing...</p>
             <p class="hint" id="loading-detail"></p>
+        </section>
+
+        <!-- Error screen -->
+        <section id="failed" class="screen center" hidden>
+            <p class="big">Couldn't create the round</p>
+            <p id="failed-message" class="error" role="alert"></p>
+            <button id="failed-back" class="secondary" type="button">Back</button>
+        </section>
+
+        <!-- Imposter: pass the laptop to the next player -->
+        <section id="pass" class="screen center" hidden>
+            <p id="pass-step" class="pass-step"></p>
+            <p class="pass-text">Pass the laptop to</p>
+            <p id="pass-name" class="pass-name"></p>
+            <button id="reveal" class="primary" type="button">Tap to reveal your card</button>
+            <p class="hint">Everyone else, look away!</p>
+        </section>
+
+        <!-- Imposter: one player's secret card -->
+        <section id="card" class="screen center" hidden>
+            <p id="card-for" class="card-for"></p>
+            <div id="card-box" class="secret-card">
+                <p id="card-role" class="card-role" hidden></p>
+                <p class="card-label">Category</p>
+                <p id="card-category" class="card-value"></p>
+                <p id="card-detail-label" class="card-label"></p>
+                <p id="card-detail" class="card-value card-detail"></p>
+            </div>
+            <button id="hide-pass" class="primary" type="button">Hide &amp; pass on</button>
+        </section>
+
+        <!-- Imposter: discussion placeholder -->
+        <section id="discussion" class="screen center" hidden>
+            <p class="big">Discussion</p>
+            <p class="hint">Everyone has seen their card. The discussion round is coming soon.</p>
+            <button id="discussion-back" class="secondary" type="button">Back to menu</button>
         </section>
 
         <!-- Round-ready placeholder: game display is built later -->
         <section id="ready" class="screen center" hidden>
             <p class="big">Round ready!</p>
             <p id="ready-summary" class="hint"></p>
-            <button id="back" class="secondary" type="button">Back to setup</button>
+            <button id="ready-back" class="secondary" type="button">Back to menu</button>
         </section>
     </main>
     <script src="game.js"></script>
