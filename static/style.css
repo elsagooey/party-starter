@@ -1,38 +1,397 @@
-/* Party Starter - shared screen styles */
+/* Party Starter - shared screen styles (dark party theme, projector-friendly) */
 
 :root {
     --bg: #0f0c29;
-    --fg: #f5f5f5;
+    --panel: rgba(255, 255, 255, 0.07);
+    --panel-border: rgba(255, 255, 255, 0.28);
+    --fg: #ffffff;
+    --muted: #cfc8ee;
     --accent: #ff6ec7;
+    --accent-2: #5ef2ff;
+    --danger: #ff8a8a;
+    --radius: 1.1rem;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    /* Scales with the screen: ~18px on a laptop, up to ~28px on a projector. */
+    font-size: clamp(18px, 1.4vw, 28px);
+}
+
 body {
     margin: 0;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) fixed;
     color: var(--fg);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.35;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 #app {
+    width: min(70rem, 100%);
+    margin: 0 auto;
+    padding: 1rem 1.5rem 1.5rem;
+}
+
+/* ---------- Header ---------- */
+
+.hero {
     text-align: center;
-    padding: 2rem;
+    margin-bottom: 1rem;
 }
 
 h1 {
-    font-size: 4rem;
-    margin: 0 0 0.5rem;
+    font-size: 2.6rem;
+    margin: 0;
     color: var(--accent);
+    text-shadow: 0 0 1.2rem rgba(255, 110, 199, 0.55);
 }
 
 .subtitle {
-    font-size: 1.5rem;
-    opacity: 0.8;
+    font-size: 1.1rem;
+    margin: 0;
+    color: var(--muted);
+}
+
+/* ---------- Layout ---------- */
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.screen.center {
+    align-items: center;
+    text-align: center;
+    padding: 3rem 0;
+}
+
+.field h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.5rem;
+    color: var(--accent-2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.field h2 label {
+    cursor: pointer;
+}
+
+.optional {
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+.hint {
+    margin: 0 0 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.big {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* ---------- Text inputs ---------- */
+
+textarea,
+input[type="text"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-size: 1.2rem;
+    color: var(--fg);
+    background: rgba(0, 0, 0, 0.35);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: var(--radius);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 8rem;
+}
+
+textarea::placeholder,
+input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- Focus (visible for everyone, including from across the room) ---------- */
+
+textarea:focus-visible,
+input[type="text"]:focus-visible,
+button:focus-visible,
+.choice input:focus-visible + .choice-body,
+.chip input:focus-visible + span,
+.toggle input:focus-visible + .toggle-track {
+    outline: 0.2rem solid var(--accent-2);
+    outline-offset: 0.2rem;
+}
+
+/* ---------- Game picker ---------- */
+
+.choice-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+}
+
+.choice input,
+.chip input,
+.toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.choice-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 0.8rem 0.6rem;
+    text-align: center;
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: var(--radius);
+    transition: transform 0.12s, background 0.12s, border-color 0.12s;
+}
+
+.choice:hover .choice-body {
+    transform: translateY(-0.1rem);
+}
+
+.choice-emoji {
+    font-size: 1.8rem;
+}
+
+.choice-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.choice input:checked + .choice-body {
+    background: rgba(255, 110, 199, 0.25);
+    border-color: var(--accent);
+    box-shadow: 0 0 1.2rem rgba(255, 110, 199, 0.45);
+}
+
+/* ---------- Vibe chips ---------- */
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.chip {
+    position: relative;
+    cursor: pointer;
+}
+
+.chip span {
+    display: inline-block;
+    padding: 0.55rem 1.2rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 999px;
+    transition: background 0.12s, border-color 0.12s;
+}
+
+.chip:hover span {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.chip input:checked + span {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    color: #0f0c29;
+}
+
+/* ---------- Critic toggle ---------- */
+
+.toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    cursor: pointer;
+}
+
+.toggle-track {
+    position: relative;
+    width: 3.6rem;
+    height: 2rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 999px;
+    transition: background 0.15s;
+}
+
+.toggle-thumb {
+    position: absolute;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s;
+}
+
+.toggle input:checked + .toggle-track {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.toggle input:checked + .toggle-track .toggle-thumb {
+    transform: translateX(1.6rem);
+}
+
+.toggle-text {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius);
+}
+
+button.primary {
+    padding: 0.8rem 1.5rem;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #0f0c29;
+    background: linear-gradient(90deg, var(--accent), #ffb86e);
+    box-shadow: 0 0 1.5rem rgba(255, 110, 199, 0.5);
+    transition: transform 0.12s;
+}
+
+button.primary:hover {
+    transform: scale(1.015);
+}
+
+button.secondary {
+    padding: 0.7rem 1.6rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--fg);
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---------- Errors ---------- */
+
+.error {
+    margin: 0;
+    padding: 0.8rem 1.1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--danger);
+    background: rgba(255, 90, 90, 0.12);
+    border: 0.15rem solid var(--danger);
+    border-radius: var(--radius);
+}
+
+/* ---------- Loading ---------- */
+
+.spinner {
+    width: 4rem;
+    height: 4rem;
+    border: 0.45rem solid rgba(255, 255, 255, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 3s;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
+
+/* ---------- Wide screens: two columns so setup fits on one projector screen ---------- */
+
+@media (min-width: 1100px) {
+    #setup {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "game    game"
+            "players vibe"
+            "players theme"
+            "players critic"
+            "error   error"
+            "start   start";
+        column-gap: 2rem;
+        row-gap: 0.9rem;
+    }
+
+    .field-game { grid-area: game; }
+    .field-players { grid-area: players; display: flex; flex-direction: column; }
+    .field-vibe { grid-area: vibe; }
+    .field-theme { grid-area: theme; }
+    .field-critic { grid-area: critic; }
+    #error { grid-area: error; }
+    #start { grid-area: start; }
+
+    .field-players textarea {
+        flex: 1;
+        min-height: 8rem;
+    }
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 640px) {
+    .choice-row {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 2.4rem;
+    }
 }

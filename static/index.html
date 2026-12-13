@@ -8,8 +8,89 @@
 </head>
 <body>
     <main id="app">
-        <h1>Party Starter</h1>
-        <p class="subtitle">AI-powered icebreaker games for the whole room.</p>
+        <header class="hero">
+            <h1>Party Starter</h1>
+            <p class="subtitle">AI-powered icebreaker games for the whole room.</p>
+        </header>
+
+        <!-- Setup screen -->
+        <form id="setup" class="screen" novalidate>
+            <section class="field field-game">
+                <h2 id="game-label">Game</h2>
+                <div class="choice-row" role="radiogroup" aria-labelledby="game-label">
+                    <label class="choice">
+                        <input type="radio" name="mode" value="imposter" checked>
+                        <span class="choice-body">
+                            <span class="choice-emoji" aria-hidden="true">🕵️</span>
+                            <span class="choice-title">Who's the Imposter</span>
+                        </span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="mode" value="two_truths">
+                        <span class="choice-body">
+                            <span class="choice-emoji" aria-hidden="true">🤥</span>
+                            <span class="choice-title">Two Truths and a Lie</span>
+                        </span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="mode" value="trivia">
+                        <span class="choice-body">
+                            <span class="choice-emoji" aria-hidden="true">🧠</span>
+                            <span class="choice-title">Trivia</span>
+                        </span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="field field-players">
+                <h2><label for="players">Players</label></h2>
+                <p class="hint">One name per line. <span id="player-count">0 players</span></p>
+                <textarea id="players" name="players" rows="6" spellcheck="false"></textarea>
+            </section>
+
+            <section class="field field-vibe">
+                <h2 id="vibe-label">Vibe</h2>
+                <div class="chip-row" role="radiogroup" aria-labelledby="vibe-label">
+                    <label class="chip"><input type="radio" name="vibe" value="chill" checked><span>Chill</span></label>
+                    <label class="chip"><input type="radio" name="vibe" value="competitive"><span>Competitive</span></label>
+                    <label class="chip"><input type="radio" name="vibe" value="chaotic"><span>Chaotic</span></label>
+                    <label class="chip"><input type="radio" name="vibe" value="wholesome"><span>Wholesome</span></label>
+                    <label class="chip"><input type="radio" name="vibe" value="nerdy"><span>Nerdy</span></label>
+                </div>
+            </section>
+
+            <section class="field field-theme">
+                <h2><label for="theme">Theme <span class="optional">(optional)</span></label></h2>
+                <input id="theme" name="theme" type="text" maxlength="80" autocomplete="off">
+            </section>
+
+            <section class="field field-critic">
+                <label class="toggle">
+                    <input id="critic-on" name="critic_on" type="checkbox" checked>
+                    <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-text">Critic <strong id="critic-state">ON</strong></span>
+                </label>
+                <p class="hint">The critic reviews each draft and asks for rewrites. It is better, but slower.</p>
+            </section>
+
+            <p id="error" class="error" role="alert" hidden></p>
+
+            <button id="start" class="primary" type="submit">Start the party</button>
+        </form>
+
+        <!-- Loading screen -->
+        <section id="loading" class="screen center" hidden aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="big" id="loading-text">Cooking up a round...</p>
+            <p class="hint" id="loading-detail"></p>
+        </section>
+
+        <!-- Round-ready placeholder: game display is built later -->
+        <section id="ready" class="screen center" hidden>
+            <p class="big">Round ready!</p>
+            <p id="ready-summary" class="hint"></p>
+            <button id="back" class="secondary" type="button">Back to setup</button>
+        </section>
     </main>
     <script src="game.js"></script>
 </body>
