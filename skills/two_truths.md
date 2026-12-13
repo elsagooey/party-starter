@@ -10,7 +10,7 @@ A guessing game for a group sharing one screen. The AI writes three statements a
 2. Write two **true** statements. They should be weird, surprising, and verifiable.
 3. Write one **lie**. It should sound just as believable as the truths.
 4. Shuffle the order so the lie is not always in the same position.
-5. Record which position holds the lie, and prepare a one-sentence explanation for the reveal.
+5. Record which position holds the lie, and prepare a one-sentence explanation for each of the three statements for the reveal.
 
 ## What makes a good truth
 
@@ -64,11 +64,15 @@ Each round should produce:
     "Sloths can hold their breath longer than dolphins."
   ],
   "lie_index": 2,
-  "explanation": "Sloths cannot hold their breath longer than dolphins. Dolphins can hold their breath for several minutes, while sloths are not known for long dives."
+  "explanations": [
+    "True: octopuses have two branchial hearts for the gills and one systemic heart for the body.",
+    "True: a group of flamingos really is called a flamboyance.",
+    "False: sloths hold their breath for only a few minutes at most, while dolphins can manage much longer dives."
+  ]
 }
 ```
 
 - `topic`: string shown to everyone.
 - `statements`: array of exactly three strings, in shuffled order.
 - `lie_index`: zero-based index of the lie in `statements`.
-- `explanation`: short reveal text shown after voting.
+- `explanations`: array of exactly three strings, one per statement in the same order, shown after voting. Each says whether the statement is true or false and why.

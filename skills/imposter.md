@@ -56,11 +56,13 @@ Each round should produce:
   "category": "Animals",
   "secret_word": "axolotl",
   "imposter_hint": "It lives in water and is a little unusual looking.",
+  "discussion_question": "What is the weirdest place you have ever seen one of these?",
   "imposter_index": 2
 }
 ```
 
 - `category`: string shown to everyone.
 - `secret_word`: string shown only to non-imposters.
-- `imposter_hint`: string shown only to the imposter.
+- `imposter_hint`: string shown only to the imposter. It must not contain the secret word.
+- `discussion_question`: open-ended question the group discusses during the round.
 - `imposter_index`: zero-based index of the imposter in the player list.

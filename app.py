@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 
-from agents import MODES, ask_model, generate_round
+from agents import MODES, ask_model, run_round
 
 load_dotenv()
 
@@ -53,7 +53,7 @@ def create_round():
         return jsonify({"error": "players must be a non-empty list of names"}), 400
 
     try:
-        round_data = generate_round(
+        result = run_round(
             mode,
             player_count=len(players),
             vibe=vibe,
@@ -61,7 +61,7 @@ def create_round():
         )
     except Exception as exc:  # report the error instead of crashing
         return jsonify({"error": str(exc)}), 500
-    return jsonify(round_data)
+    return jsonify(result)
 
 
 if __name__ == "__main__":
