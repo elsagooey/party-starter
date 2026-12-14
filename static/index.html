@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="layout" class="layout">
     <main id="app">
         <header id="hero" class="hero">
             <h1>Party Starter</h1>
@@ -87,9 +88,26 @@
                 </button>
             </div>
 
+            <!-- Behind the scenes: how the last round was made. Hidden until a round has been played. -->
+            <section id="behind" class="behind" aria-labelledby="behind-title" hidden>
+                <div class="behind-bar">
+                    <h3 id="behind-title" class="behind-title">🎬 Behind the scenes</h3>
+                    <p id="behind-for" class="behind-for"></p>
+                    <p class="behind-stat">Drafts reviewed <strong id="behind-drafts"></strong></p>
+                    <p class="behind-stat">Final score <strong id="behind-score"></strong>
+                        <span id="behind-breakdown" class="behind-breakdown" hidden></span></p>
+                    <p class="behind-stat">Time <strong id="behind-time"></strong></p>
+                </div>
+                <!-- The critic's feedback can quote the secret word, so it stays closed. The text is
+                     only put in the page while this is open (see renderSpoilers in game.js). -->
+                <details id="spoilers" class="spoilers">
+                    <summary>spoilers</summary>
+                    <div id="spoilers-body" class="spoilers-body"></div>
+                </details>
+            </section>
+
             <div class="menu-actions">
                 <p id="used-note" class="hint"></p>
-                <p id="scores-note" class="hint"></p>
                 <button id="edit-setup" class="secondary" type="button">Change players or settings</button>
             </div>
         </section>
@@ -215,7 +233,36 @@
             <ul id="triviaend-board" class="scoreboard" aria-label="Trivia scores"></ul>
             <button id="triviaend-back" class="primary" type="button">Back to menu</button>
         </section>
+
+        <!-- Rate the round that just ended -->
+        <section id="rate" class="screen center" hidden>
+            <p class="big">Rate this round</p>
+            <p class="rate-question">How fun and surprising was it?</p>
+            <div class="rate-box">
+                <div id="rate-row" class="rate-row" role="group"
+                     aria-label="Rating from 1, not fun or surprising at all, to 5, amazing">
+                    <button class="rate-btn" type="button" data-rating="1">1</button>
+                    <button class="rate-btn" type="button" data-rating="2">2</button>
+                    <button class="rate-btn" type="button" data-rating="3">3</button>
+                    <button class="rate-btn" type="button" data-rating="4">4</button>
+                    <button class="rate-btn" type="button" data-rating="5">5</button>
+                </div>
+                <div class="rate-ends" aria-hidden="true">
+                    <span>1 = not at all</span>
+                    <span>5 = amazing</span>
+                </div>
+            </div>
+            <p id="rate-status" class="rate-status" role="status" aria-live="polite"></p>
+            <button id="rate-skip" class="secondary" type="button">Skip</button>
+        </section>
     </main>
+
+    <!-- Scoreboard: every player's total for the whole session, highest first -->
+    <aside id="sidebar" class="sidebar" aria-label="Scoreboard" hidden>
+        <h2 class="sidebar-title">🏆 Scoreboard</h2>
+        <ol id="sidebar-list" class="sidebar-list"></ol>
+    </aside>
+    </div>
     <script src="game.js"></script>
 </body>
 </html>

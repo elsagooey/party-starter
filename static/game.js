@@ -1,5 +1,7 @@
 // Party Starter - client side.
 // Flow: setup (players, vibe, theme, critic, discussion timer) -> game menu -> loading -> game.
+// A scoreboard sidebar (see renderSidebar) shows every player's total, highest first, on every
+// screen after setup. Points only ever change through awardPoints(), which refreshes it.
 // Who's the Imposter: pass the laptop to each player in order, tap to reveal their
 // card, hide and pass on, then a discussion (timed or untimed) and a vote. A wrong vote
 // removes that player without revealing anything and the game continues; the imposter
@@ -14,9 +16,11 @@
 
 const MIN_PLAYERS = 2;
 const MAX_USED_ITEMS = 60;
+const RATING_TIMEOUT_MS = 8000; // give up on saving a rating after this long
 // The imposter gets away when a vote picks the wrong person while this many players (or
 // fewer) are still in. With more players left, a wrong vote just puts that player out.
 const FINAL_VOTE_PLAYERS = 3;
+const SIDEBAR_FLASH_MS = 6000; // how long a "+n" tag stays in the sidebar after points are awarded
 const POINTS_CAUGHT = 1; // each non-imposter when the imposter is caught
 const POINTS_ESCAPED = 2; // the imposter when they are not caught
 const TRUTHS_SECONDS = 60;
@@ -31,16 +35,22 @@ const OPTION_LETTERS = ["A", "B", "C", "D"];
 // that arrive this soon after their screen was shown.
 const TAP_GUARD_MS = 700;
 
+const GAME_NAMES = {
+    imposter: "Who's the Imposter",
+    two_truths: "AI Two Truths & a Lie",
+    trivia: "Custom Trivia",
+};
+
 const SCREENS = [
     "setup", "menu", "loading", "failed",
     "pass", "card", "discussion", "vote", "eliminated", "result",
-    "truths", "trivia", "triviaend",
+    "truths", "trivia", "triviaend", "rate",
 ];
 
 // Screens that take over the whole display: the page title is hidden so they fit a projector.
 const GAME_SCREENS = [
     "pass", "card", "discussion", "vote", "eliminated", "result",
-    "truths", "trivia", "triviaend",
+    "truths", "trivia", "triviaend", "rate",
 ];
 
 // Screens whose height depends on the content, so their text is sized to fit the window.
@@ -55,7 +65,9 @@ const FIT_SCREENS = ["truths", "trivia"];
 //   so the generator does not repeat them.
 // scores: points per player name for the whole session (kept when the player list
 //   changes, for players who are still in it).
-const partyState = { settings: null, mode: null, result: null, usedItems: [], scores: {} };
+// scores has no prototype on purpose: player names are user input, and a player called
+// "constructor" or "__proto__" must not collide with Object's built-in properties.
+const partyState = { settings: null, mode: null, result: null, usedItems: [], scores: Object.create(null) };
 
 const els = {};
 let busy = false;
@@ -73,6 +85,11 @@ let truthsGame = null;
 // answer to it, and how many questions each player has got right.
 let triviaGame = null;
 
+// What the rating screen will send for the round that just ended, or null when there is
+// nothing to rate: { roundId, fooled, total }. See endRound().
+let pendingFeedback = null;
+let ratingBusy = false; // a rating is being sent
+
 document.addEventListener("DOMContentLoaded", () => {
     for (const id of [
         ...SCREENS, "hero", "players", "player-count", "theme", "critic-on", "critic-state",
@@ -82,7 +99,10 @@ document.addEventListener("DOMContentLoaded", () => {
         "card-category", "card-detail-label", "card-detail", "hide-pass",
         "discussion-label", "discussion-category", "discussion-question", "discussion-out",
         "discussion-timer", "discussion-note", "discussion-free",
-        "discussion-vote", "vote-hint", "vote-grid", "vote-back", "scores-note",
+        "discussion-vote", "vote-hint", "vote-grid", "vote-back",
+        "layout", "sidebar", "sidebar-list",
+        "behind", "behind-for", "behind-drafts", "behind-score", "behind-breakdown",
+        "behind-time", "spoilers", "spoilers-body",
         "eliminated-headline", "eliminated-line", "eliminated-left", "eliminated-board",
         "eliminated-next",
         "result-headline", "result-voted", "result-imposter", "result-word", "result-points",
@@ -92,6 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "trivia-theme", "trivia-step", "trivia-question", "trivia-options", "trivia-fact",
         "trivia-prompt", "trivia-rows", "trivia-reveal", "trivia-next",
         "triviaend-headline", "triviaend-sub", "triviaend-board", "triviaend-back",
+        "rate-row", "rate-status", "rate-skip",
     ]) {
         els[id] = document.getElementById(id);
     }
@@ -101,6 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     els.setup.addEventListener("submit", onSetupSubmit);
     els.menu.addEventListener("click", onMenuClick);
     els["edit-setup"].addEventListener("click", () => showScreen("setup"));
+    els.spoilers.addEventListener("toggle", onSpoilersToggle);
     els["failed-back"].addEventListener("click", () => showScreen("menu"));
     els.reveal.addEventListener("click", revealCard);
     els["hide-pass"].addEventListener("click", hideAndPass);
@@ -108,14 +130,16 @@ document.addEventListener("DOMContentLoaded", () => {
     els["vote-grid"].addEventListener("click", onVoteClick);
     els["vote-back"].addEventListener("click", backToDiscussion);
     els["eliminated-next"].addEventListener("click", keepTalking);
-    els["result-back"].addEventListener("click", onResultBack);
+    els["result-back"].addEventListener("click", onRoundEnd);
     els["vote-rows"].addEventListener("click", onPickClick);
     els["truths-reveal"].addEventListener("click", revealTruths);
-    els["truths-back"].addEventListener("click", onResultBack);
+    els["truths-back"].addEventListener("click", onRoundEnd);
     els["trivia-rows"].addEventListener("click", onTriviaPick);
     els["trivia-reveal"].addEventListener("click", revealTrivia);
     els["trivia-next"].addEventListener("click", nextTrivia);
-    els["triviaend-back"].addEventListener("click", onResultBack);
+    els["triviaend-back"].addEventListener("click", onRoundEnd);
+    els["rate-row"].addEventListener("click", onRateClick);
+    els["rate-skip"].addEventListener("click", skipRating);
     window.addEventListener("resize", () => {
         if (FIT_SCREENS.some((id) => !els[id].hidden)) fitToViewport();
     });
@@ -184,7 +208,8 @@ function focusTarget(name) {
     if (name === "discussion") return els["discussion-vote"];
     if (name === "eliminated") return els["eliminated-next"];
     if (name === "result") return els["result-back"];
-    // The vote screen takes no automatic focus, so a stray Enter cannot cast a vote.
+    // The vote and rate screens take no automatic focus, so a stray Enter cannot cast a vote
+    // or send a rating.
     return null;
 }
 
@@ -200,6 +225,13 @@ function showScreen(name) {
         els[id].hidden = id !== name;
     }
     els.hero.hidden = GAME_SCREENS.includes(name);
+    // The scoreboard is on every screen except setup (there are no scores before the players
+    // are chosen). On narrow windows the stylesheet moves it below the game.
+    const showSidebar = name !== "setup";
+    els.sidebar.hidden = !showSidebar;
+    els.layout.classList.toggle("has-sidebar", showSidebar);
+    // The critic's feedback can quote the secret word: it is always closed when the menu appears.
+    if (name === "menu") closeSpoilers();
     window.scrollTo(0, 0);
     focusTarget(name)?.focus({ preventScroll: true });
 }
@@ -231,17 +263,117 @@ function onSetupSubmit(event) {
     // The used-items list belongs to the whole session, so it survives a settings change.
     partyState.settings = settings;
     syncScores(settings.players);
+    renderSidebar();
     renderMenu();
     showScreen("menu");
 }
 
 // Keep the points of players who are still in the game; new players start at 0.
 function syncScores(players) {
-    const next = {};
+    const next = Object.create(null);
     for (const name of players) {
         next[name] = partyState.scores[name] || 0;
     }
     partyState.scores = next;
+}
+
+// ---------- Scoreboard sidebar ----------
+
+let sidebarFlashTimer = null;
+
+// The only place scores change, so the sidebar can never fall out of date. `gains` is a list
+// of [playerName, points] pairs; zero-point entries are ignored. Players who just scored get
+// a "+n" tag for a few seconds.
+function awardPoints(gains) {
+    const scored = new Map();
+    for (const [name, points] of gains) {
+        if (!points) continue;
+        partyState.scores[name] = (partyState.scores[name] || 0) + points;
+        scored.set(name, (scored.get(name) || 0) + points);
+    }
+    renderSidebar(scored);
+}
+
+// Draws every player's session total, highest first (players on the same total share a rank and
+// keep their setup order). `justScored` maps player name -> points to flag with a "+n" tag.
+function renderSidebar(justScored = new Map()) {
+    const settings = partyState.settings;
+    if (!settings) return;
+    const list = els["sidebar-list"];
+
+    // Remember where each row is now, so rows that change place can glide to their new spot.
+    const animate =
+        !els.sidebar.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const oldTops = new Map();
+    if (animate) {
+        for (const row of list.children) {
+            oldTops.set(row.dataset.name, row.getBoundingClientRect().top);
+        }
+    }
+
+    const entries = settings.players
+        .map((name, order) => ({ name, order, score: partyState.scores[name] || 0 }))
+        .sort((a, b) => b.score - a.score || a.order - b.order);
+    const best = entries.length ? entries[0].score : 0;
+
+    let rank = 0;
+    let lastScore = null;
+    const rows = entries.map((entry, i) => {
+        if (entry.score !== lastScore) {
+            rank = i + 1;
+            lastScore = entry.score;
+        }
+        const leader = best > 0 && rank === 1;
+
+        const row = document.createElement("li");
+        row.className = leader ? "side-row leader" : "side-row";
+        row.dataset.name = entry.name;
+
+        const badge = document.createElement("span");
+        badge.className = "side-rank";
+        badge.textContent = best === 0 ? "\u2013" : leader ? "\u{1F451}" : String(rank);
+
+        const name = document.createElement("span");
+        name.className = "side-name";
+        name.textContent = entry.name; // textContent: names are user input
+
+        const total = document.createElement("span");
+        total.className = "side-total";
+        total.textContent = String(entry.score);
+
+        row.append(badge, name, total);
+
+        const gained = justScored.get(entry.name);
+        if (gained) {
+            row.classList.add("bump");
+            const tag = document.createElement("span");
+            tag.className = "side-gain";
+            tag.textContent = `+${gained}`;
+            row.append(tag);
+        }
+        return row;
+    });
+    list.replaceChildren(...rows);
+
+    if (animate) {
+        for (const row of rows) {
+            const before = oldTops.get(row.dataset.name);
+            if (before === undefined) continue;
+            const shift = before - row.getBoundingClientRect().top;
+            if (Math.abs(shift) > 1) {
+                row.animate(
+                    [{ transform: `translateY(${shift}px)` }, { transform: "translateY(0)" }],
+                    { duration: 450, easing: "ease-out" },
+                );
+            }
+        }
+    }
+
+    // Take the "+n" tags away again after a few seconds.
+    clearTimeout(sidebarFlashTimer);
+    if (justScored.size) {
+        sidebarFlashTimer = setTimeout(() => renderSidebar(), SIDEBAR_FLASH_MS);
+    }
 }
 
 function describeTimer(seconds) {
@@ -263,11 +395,6 @@ function renderMenu() {
     els["used-note"].textContent = n
         ? `${n} ${n === 1 ? "item" : "items"} used so far this session. They won't be repeated.`
         : "";
-
-    const anyScore = s.players.some((name) => partyState.scores[name] > 0);
-    els["scores-note"].textContent = anyScore
-        ? "Scores: " + s.players.map((name) => `${name} ${partyState.scores[name] || 0}`).join(" \u00b7 ")
-        : "";
 }
 
 // ---------- Menu -> round ----------
@@ -279,16 +406,27 @@ function onMenuClick(event) {
     }
 }
 
-async function postRound(body) {
+// POSTs JSON and returns the parsed reply. Throws an Error with a readable message on failure.
+// With `timeoutMs` set, a server that never answers is given up on after that long.
+async function postJson(url, body, timeoutMs = 0) {
+    const controller = new AbortController();
+    const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
     let response;
     try {
-        response = await fetch("/api/round", {
+        response = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
+            signal: controller.signal,
         });
     } catch {
-        throw new Error("Could not reach the server. Is it running?");
+        throw new Error(
+            controller.signal.aborted
+                ? "The server took too long to answer."
+                : "Could not reach the server. Is it running?",
+        );
+    } finally {
+        clearTimeout(timer);
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -297,8 +435,13 @@ async function postRound(body) {
     return data;
 }
 
+function postRound(body) {
+    return postJson("/api/round", body);
+}
+
 async function requestRound(mode) {
     busy = true;
+    pendingFeedback = null; // nothing from an earlier round can be rated against this one
     const settings = partyState.settings;
     showScreen("loading");
     const stopTimer = startLoadingTimer(settings.critic_on);
@@ -328,6 +471,8 @@ async function requestRound(mode) {
         } else {
             throw new Error(`Unknown game: ${mode}`);
         }
+        // Only for rounds that actually started, so the panel never describes a failed one.
+        renderBehind();
     } catch (err) {
         showFailed(err.message);
     } finally {
@@ -375,6 +520,123 @@ function startLoadingTimer(criticOn) {
 function showFailed(message) {
     els["failed-message"].textContent = message;
     showScreen("failed");
+}
+
+// ---------- Behind the scenes ----------
+// A panel on the menu describing how the last round was made: how many drafts the critic
+// reviewed, the kept draft's final score, and how long it took. The critic's written feedback
+// can quote the secret word, so it lives in a "spoilers" section that is closed by default.
+// While it is closed the feedback is not in the page at all; it is only written in when the
+// section is opened, and removed again when it closes or the menu is shown.
+
+const VERDICT_LABELS = {
+    accepted: "accepted",
+    rewrite_requested: "sent back for a rewrite",
+    rejected: "below the bar, no rewrites left",
+    unscored: "critic failed",
+    error: "failed to generate",
+};
+
+function roundTrace() {
+    const trace = partyState.result && partyState.result.trace;
+    return Array.isArray(trace) ? trace.filter((entry) => entry && typeof entry === "object") : [];
+}
+
+function scoreText(scores) {
+    const average = Number(scores.average);
+    return Number.isFinite(average) ? `${average.toFixed(1)} / 10` : "n/a";
+}
+
+function renderBehind() {
+    const data = partyState.result;
+    if (!data || !partyState.mode) {
+        els.behind.hidden = true;
+        return;
+    }
+    const criticOn = data.critic_on === true;
+    const trace = roundTrace();
+    const reviewed = trace.filter((entry) => entry.scores).length;
+    const scores = data.scores;
+
+    els["behind-for"].textContent = GAME_NAMES[partyState.mode] || "";
+    els["behind-drafts"].textContent = criticOn ? String(reviewed) : "0";
+
+    const breakdown = els["behind-breakdown"];
+    breakdown.hidden = true;
+    breakdown.textContent = "";
+    if (!criticOn) {
+        els["behind-score"].textContent = "critic off";
+    } else if (scores) {
+        els["behind-score"].textContent = scoreText(scores);
+        const parts = [`surprise ${scores.surprise}`, `fun ${scores.fun}`, `difficulty ${scores.difficulty}`];
+        if (scores.problems_found) parts.push("\u26a0 problems flagged");
+        breakdown.textContent = `(${parts.join(" \u00b7 ")})`;
+        breakdown.hidden = false;
+    } else {
+        els["behind-score"].textContent = "not scored";
+    }
+
+    els["behind-time"].textContent = Number.isFinite(data.seconds) ? `${data.seconds}s` : "n/a";
+
+    // Nothing to put in the spoilers section when the critic was off (or wrote nothing).
+    els.spoilers.hidden = !trace.some((entry) => entry.feedback || entry.error);
+    closeSpoilers();
+    els.behind.hidden = false;
+}
+
+function closeSpoilers() {
+    els.spoilers.open = false;
+    els["spoilers-body"].replaceChildren();
+}
+
+function onSpoilersToggle() {
+    if (els.spoilers.open) {
+        renderSpoilers();
+    } else {
+        els["spoilers-body"].replaceChildren();
+    }
+}
+
+// One block per draft: its number, how it was judged, its scores, and the critic's feedback.
+// Feedback and errors come from the model and the server, so they go in as text only.
+function renderSpoilers() {
+    const blocks = roundTrace()
+        .filter((entry) => entry.feedback || entry.error)
+        .map((entry) => {
+            const block = document.createElement("article");
+            block.className = entry.kept ? "spoiler-draft kept" : "spoiler-draft";
+
+            const head = document.createElement("p");
+            head.className = "spoiler-head";
+            const bits = [`Draft ${entry.draft}`];
+            if (entry.scores) bits.push(scoreText(entry.scores));
+            if (VERDICT_LABELS[entry.verdict]) bits.push(VERDICT_LABELS[entry.verdict]);
+            if (entry.kept) bits.push("\u2713 kept");
+            head.textContent = bits.join(" \u00b7 ");
+            block.append(head);
+
+            if (entry.scores) {
+                const detail = document.createElement("p");
+                detail.className = "spoiler-scores";
+                const s = entry.scores;
+                const parts = [`surprise ${s.surprise}`, `fun ${s.fun}`, `difficulty ${s.difficulty}`];
+                if (s.problems_found) parts.push("\u26a0 problems flagged");
+                detail.textContent = parts.join(" \u00b7 ");
+                block.append(detail);
+            }
+            for (const [text, className] of [
+                [entry.feedback, "spoiler-text"],
+                [entry.error, "spoiler-text spoiler-error"],
+            ]) {
+                if (!text) continue;
+                const p = document.createElement("p");
+                p.className = className;
+                p.textContent = String(text);
+                block.append(p);
+            }
+            return block;
+        });
+    els["spoilers-body"].replaceChildren(...blocks);
 }
 
 // ---------- Who's the Imposter ----------
@@ -620,9 +882,7 @@ function finishVote(votedIndex) {
         if (caught) return i === imposterIndex ? 0 : POINTS_CAUGHT;
         return i === imposterIndex ? POINTS_ESCAPED : 0;
     });
-    players.forEach((name, i) => {
-        partyState.scores[name] = (partyState.scores[name] || 0) + gains[i];
-    });
+    awardPoints(players.map((name, i) => [name, gains[i]]));
 
     const headline = els["result-headline"];
     headline.textContent = caught ? "\u{1F389} Caught!" : "\u{1F608} The imposter got away!";
@@ -658,13 +918,91 @@ function finishVote(votedIndex) {
     );
 
     imposterGame = null;
-    renderMenu(); // so the menu shows the new scores
+    // One answer: the group's final verdict. It fooled the group if the imposter got away.
+    endRound(els["result-back"], { fooled: caught ? 0 : 1, total: 1 });
     showScreen("result");
 }
 
-function onResultBack() {
-    // tooSoon(): a double-tap on a vote button must not skip straight past the reveal.
+// ---------- Rating ----------
+// After a round the group is asked how fun and surprising it was (1-5). The rating goes to
+// POST /api/feedback with how many answers fooled the group and how many answers there were,
+// and the server logs them against the round id.
+//   Imposter:   1 answer (the final verdict); fooled = 1 if the imposter got away.
+//   Two Truths: answers = players who voted; fooled = those who picked a truth as the lie.
+//   Trivia:     answers = answers given over all questions; fooled = the wrong ones.
+// Players who gave no answer are not counted.
+
+// Remember what to send for the round that just ended, and make the screen's button lead to
+// the rating screen. `backButton` is that screen's "Back to menu" button.
+function endRound(backButton, { fooled, total }) {
+    const roundId = partyState.result && partyState.result.round_id;
+    pendingFeedback = isText(roundId) ? { roundId, fooled, total } : null;
+    backButton.textContent = pendingFeedback ? "Rate this round" : "Back to menu";
+}
+
+function onRoundEnd() {
+    // tooSoon(): a double-tap on the last vote or reveal must not skip past the result.
     if (tooSoon()) return;
+    if (pendingFeedback) {
+        showRate();
+    } else {
+        showScreen("menu");
+    }
+}
+
+function showRate() {
+    setRateStatus("");
+    setRateControls(true);
+    showScreen("rate");
+}
+
+function setRateControls(enabled) {
+    for (const button of [...els["rate-row"].children, els["rate-skip"]]) {
+        button.disabled = !enabled;
+    }
+}
+
+function setRateStatus(text, isError = false) {
+    els["rate-status"].textContent = text;
+    els["rate-status"].classList.toggle("bad", isError);
+}
+
+async function onRateClick(event) {
+    const button = event.target.closest(".rate-btn");
+    const pending = pendingFeedback;
+    // tooSoon(): the tap that opened this screen must not also pick a rating.
+    if (!button || !pending || ratingBusy || tooSoon()) return;
+
+    ratingBusy = true;
+    setRateControls(false);
+    setRateStatus("Saving...");
+    try {
+        await postJson(
+            "/api/feedback",
+            {
+                round_id: pending.roundId,
+                rating: Number(button.dataset.rating),
+                fooled: pending.fooled,
+                total_answers: pending.total,
+            },
+            RATING_TIMEOUT_MS,
+        );
+        pendingFeedback = null;
+        setRateStatus("Thanks! Saved.");
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        showScreen("menu");
+    } catch (err) {
+        // The rating stays pending, so the group can try again or skip.
+        setRateStatus(`Couldn't save your rating: ${err.message}`, true);
+        setRateControls(true);
+    } finally {
+        ratingBusy = false;
+    }
+}
+
+function skipRating() {
+    if (ratingBusy || tooSoon()) return;
+    pendingFeedback = null;
     showScreen("menu");
 }
 
@@ -820,11 +1158,9 @@ function revealTruths() {
     const { players, round, votes } = game;
     const lie = round.lie_index;
     const spotted = players.filter((_, i) => votes[i] === lie).length;
-    players.forEach((name, i) => {
-        if (votes[i] === lie) {
-            partyState.scores[name] = (partyState.scores[name] || 0) + POINTS_LIE_SPOTTED;
-        }
-    });
+    awardPoints(
+        players.filter((_, i) => votes[i] === lie).map((name) => [name, POINTS_LIE_SPOTTED]),
+    );
 
     [...els["truth-cards"].children].forEach((card, i) => {
         const isLie = i === lie;
@@ -861,10 +1197,12 @@ function revealTruths() {
     els["truths-note"].hidden = true;
     els["truths-reveal"].hidden = true;
     els["truths-back"].hidden = false;
+    // Answers = players who voted; fooled = those who picked a truth as the lie.
+    const answered = votes.filter((v) => v !== null).length;
+    endRound(els["truths-back"], { fooled: answered - spotted, total: answered });
 
-    // Restart the tap guard so a double-tap on Reveal cannot also press Back to menu.
+    // Restart the tap guard so a double-tap on Reveal cannot also press "Rate this round".
     screenShownAt = Date.now();
-    renderMenu(); // so the menu shows the new scores
     fitToViewport(); // the explanations make the cards taller
     els["truths-back"].focus({ preventScroll: true });
 }
@@ -904,6 +1242,8 @@ function startTrivia(round) {
         answers: [], // each player's pick (0-3) for the current question, or null
         revealed: false,
         correct: players.map(() => 0), // questions each player has got right this round
+        answered: 0, // answers given over all the questions (players who skip are not counted)
+        wrong: 0, // how many of those answers were wrong
     };
     showTriviaQuestion();
 }
@@ -987,14 +1327,19 @@ function revealTrivia() {
     const { players, round, answers } = game;
     const question = round.questions[game.index];
     const right = question.correct_index;
-    let gotIt = 0;
+    const gains = [];
     players.forEach((name, i) => {
+        if (answers[i] === null) return; // no answer: nothing to count
+        game.answered += 1;
         if (answers[i] === right) {
-            partyState.scores[name] = (partyState.scores[name] || 0) + POINTS_TRIVIA_CORRECT;
+            gains.push([name, POINTS_TRIVIA_CORRECT]);
             game.correct[i] += 1;
-            gotIt += 1;
+        } else {
+            game.wrong += 1;
         }
     });
+    awardPoints(gains);
+    const gotIt = gains.length;
 
     [...els["trivia-options"].children].forEach((card, i) => {
         const isRight = i === right;
@@ -1038,7 +1383,6 @@ function revealTrivia() {
 
     // Restart the tap guard so a double-tap on Reveal cannot also press Next.
     screenShownAt = Date.now();
-    renderMenu(); // so the menu shows the new scores
     fitToViewport(); // the fun fact makes the screen taller
     els["trivia-next"].focus({ preventScroll: true });
 }
@@ -1055,7 +1399,7 @@ function nextTrivia() {
 }
 
 function finishTrivia() {
-    const { players, round, correct } = triviaGame;
+    const { players, round, correct, answered, wrong } = triviaGame;
     const total = round.questions.length;
     const best = Math.max(...correct);
     const winners = players.filter((_, i) => correct[i] === best);
@@ -1097,6 +1441,7 @@ function finishTrivia() {
     );
 
     triviaGame = null;
+    endRound(els["triviaend-back"], { fooled: wrong, total: answered });
     renderMenu();
     showScreen("triviaend");
 }
