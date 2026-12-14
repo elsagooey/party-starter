@@ -37,6 +37,17 @@
                 <input id="theme" name="theme" type="text" maxlength="80" autocomplete="off">
             </section>
 
+            <section class="field field-timer">
+                <h2 id="timer-label">Imposter discussion timer</h2>
+                <div class="chip-row" role="radiogroup" aria-labelledby="timer-label">
+                    <label class="chip"><input type="radio" name="timer" value="60"><span>1 min</span></label>
+                    <label class="chip"><input type="radio" name="timer" value="120" checked><span>2 min</span></label>
+                    <label class="chip"><input type="radio" name="timer" value="180"><span>3 min</span></label>
+                    <label class="chip"><input type="radio" name="timer" value="300"><span>5 min</span></label>
+                    <label class="chip"><input type="radio" name="timer" value="0"><span>No timer</span></label>
+                </div>
+            </section>
+
             <section class="field field-critic">
                 <label class="toggle">
                     <input id="critic-on" name="critic_on" type="checkbox" checked>
@@ -78,6 +89,7 @@
 
             <div class="menu-actions">
                 <p id="used-note" class="hint"></p>
+                <p id="scores-note" class="hint"></p>
                 <button id="edit-setup" class="secondary" type="button">Change players or settings</button>
             </div>
         </section>
@@ -119,18 +131,89 @@
             <button id="hide-pass" class="primary" type="button">Hide &amp; pass on</button>
         </section>
 
-        <!-- Imposter: discussion placeholder -->
+        <!-- Imposter: discussion with an optional countdown -->
         <section id="discussion" class="screen center" hidden>
-            <p class="big">Discussion</p>
-            <p class="hint">Everyone has seen their card. The discussion round is coming soon.</p>
-            <button id="discussion-back" class="secondary" type="button">Back to menu</button>
+            <p id="discussion-label" class="discussion-label">Discussion</p>
+            <p class="category-chip">Category: <strong id="discussion-category"></strong></p>
+            <p id="discussion-question" class="discussion-question"></p>
+            <p id="discussion-out" class="discussion-out" hidden></p>
+            <p id="discussion-timer" class="timer" role="timer">2:00</p>
+            <p id="discussion-note" class="timer-note" hidden>Time's up!</p>
+            <p id="discussion-free" class="discussion-free" hidden>No timer. Take your time!</p>
+            <button id="discussion-vote" class="primary" type="button">Ready to vote</button>
         </section>
 
-        <!-- Round-ready placeholder: game display is built later -->
-        <section id="ready" class="screen center" hidden>
-            <p class="big">Round ready!</p>
-            <p id="ready-summary" class="hint"></p>
-            <button id="ready-back" class="secondary" type="button">Back to menu</button>
+        <!-- Imposter: vote -->
+        <section id="vote" class="screen center" hidden>
+            <p class="big">Who's the imposter?</p>
+            <p id="vote-hint" class="hint">Talk it over, then pick one player.</p>
+            <div id="vote-grid" class="vote-grid"></div>
+            <button id="vote-back" class="secondary" type="button">Back to discussion</button>
+        </section>
+
+        <!-- Imposter: someone was voted out, but not the imposter (nothing is revealed) -->
+        <section id="eliminated" class="screen center" hidden>
+            <p id="eliminated-headline" class="result-headline"></p>
+            <p id="eliminated-line" class="result-line"></p>
+            <p id="eliminated-left" class="result-points"></p>
+            <ul id="eliminated-board" class="scoreboard" aria-label="Players still in"></ul>
+            <button id="eliminated-next" class="primary" type="button">Keep talking</button>
+        </section>
+
+        <!-- Imposter: reveal and scores -->
+        <section id="result" class="screen center" hidden>
+            <p id="result-headline" class="result-headline"></p>
+            <p id="result-voted" class="result-line"></p>
+            <div class="result-reveal">
+                <p class="card-label">The imposter was</p>
+                <p id="result-imposter" class="card-value result-imposter"></p>
+                <p class="card-label">The secret word was</p>
+                <p id="result-word" class="card-value card-detail"></p>
+            </div>
+            <p id="result-points" class="result-points"></p>
+            <ul id="scoreboard" class="scoreboard" aria-label="Scores"></ul>
+            <button id="result-back" class="primary" type="button">Back to menu</button>
+        </section>
+
+        <!-- Two Truths: statements, timer, per-player votes, reveal -->
+        <section id="truths" class="screen" hidden>
+            <div class="truths-head">
+                <p class="category-chip">Topic: <strong id="truths-topic"></strong></p>
+                <p id="truths-timer" class="timer" role="timer">1:00</p>
+                <p id="truths-note" class="timer-note" hidden>Time's up!</p>
+            </div>
+            <p id="truths-prompt" class="truths-prompt"></p>
+            <div id="truth-cards" class="truth-cards"></div>
+            <div id="vote-rows" class="vote-rows"></div>
+            <div class="truths-actions">
+                <button id="truths-reveal" class="primary" type="button">Reveal</button>
+                <button id="truths-back" class="primary" type="button" hidden>Back to menu</button>
+            </div>
+        </section>
+
+        <!-- Trivia: one question at a time, per-player answers, reveal -->
+        <section id="trivia" class="screen" hidden>
+            <div class="truths-head">
+                <p class="category-chip">Theme: <strong id="trivia-theme"></strong></p>
+                <p class="category-chip">Question <strong id="trivia-step"></strong></p>
+            </div>
+            <p id="trivia-question" class="trivia-question"></p>
+            <div id="trivia-options" class="trivia-options"></div>
+            <p id="trivia-fact" class="trivia-fact" hidden></p>
+            <p id="trivia-prompt" class="truths-prompt"></p>
+            <div id="trivia-rows" class="vote-rows"></div>
+            <div class="truths-actions">
+                <button id="trivia-reveal" class="primary" type="button">Reveal</button>
+                <button id="trivia-next" class="primary" type="button" hidden>Next question</button>
+            </div>
+        </section>
+
+        <!-- Trivia: final results -->
+        <section id="triviaend" class="screen center" hidden>
+            <p id="triviaend-headline" class="result-headline"></p>
+            <p id="triviaend-sub" class="result-line"></p>
+            <ul id="triviaend-board" class="scoreboard" aria-label="Trivia scores"></ul>
+            <button id="triviaend-back" class="primary" type="button">Back to menu</button>
         </section>
     </main>
     <script src="game.js"></script>

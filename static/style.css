@@ -9,6 +9,7 @@
     --accent: #ff6ec7;
     --accent-2: #5ef2ff;
     --danger: #ff8a8a;
+    --good: #7dffa8;
     --radius: 1.1rem;
 }
 
@@ -381,7 +382,11 @@ button:disabled {
 /* The title is hidden on these screens, so center the content in the viewport. */
 #pass,
 #card,
-#discussion {
+#discussion,
+#vote,
+#result,
+#triviaend,
+#eliminated {
     justify-content: center;
     gap: 1rem;
     padding: 0.5rem 0;
@@ -474,6 +479,474 @@ button:disabled {
     font-weight: 700;
 }
 
+/* ---------- Imposter: discussion, vote, result ---------- */
+
+.discussion-label {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.category-chip {
+    margin: 0;
+    padding: 0.3rem 1.1rem;
+    font-size: 1.3rem;
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 999px;
+}
+
+.category-chip strong {
+    color: var(--accent-2);
+}
+
+.discussion-question {
+    margin: 0;
+    max-width: 100%;
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.discussion-out {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.discussion-free {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent-2);
+}
+
+.timer {
+    margin: 0;
+    font-size: 5.5rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-2);
+    text-shadow: 0 0 1.4rem rgba(94, 242, 255, 0.5);
+}
+
+.timer.timeup {
+    color: var(--danger);
+    text-shadow: 0 0 1.4rem rgba(255, 90, 90, 0.6);
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.timer-note {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--danger);
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .timer.timeup {
+        animation: none;
+    }
+}
+
+.vote-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+    width: min(60rem, 100%);
+}
+
+.vote-btn {
+    padding: 1.1rem 1rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--fg);
+    background: var(--panel);
+    border: 0.2rem solid var(--panel-border);
+    border-radius: 1.2rem;
+    overflow-wrap: anywhere;
+    transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.vote-btn:hover,
+.vote-btn:focus-visible {
+    transform: translateY(-0.15rem);
+    background: rgba(255, 110, 199, 0.2);
+    border-color: var(--accent);
+    box-shadow: 0 0 1.4rem rgba(255, 110, 199, 0.5);
+}
+
+.result-headline {
+    margin: 0;
+    font-size: 3.4rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.result-headline.caught {
+    color: var(--accent-2);
+}
+
+.result-headline.escaped {
+    color: var(--danger);
+}
+
+.result-line {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.result-reveal {
+    width: min(40rem, 100%);
+    padding: 1rem 1.6rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-align: center;
+    background: var(--panel);
+    border: 0.2rem solid var(--panel-border);
+    border-radius: 1.4rem;
+}
+
+.result-imposter {
+    color: var(--danger);
+    font-weight: 900;
+}
+
+.result-points {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+}
+
+.scoreboard {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.scoreboard li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 999px;
+}
+
+.score-total {
+    color: var(--accent-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.score-gain {
+    font-size: 0.9em;
+    color: var(--accent);
+}
+
+/* ---------- Two Truths and a Lie ---------- */
+
+/* The title is hidden on this screen, so center the content in the viewport. */
+#truths,
+#trivia {
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 0.5rem 0;
+    min-height: calc(100vh - 2.5rem);
+}
+
+.truths-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 1.6rem;
+}
+
+.truths-head .timer {
+    font-size: 3.4rem;
+}
+
+.truths-head .timer-note {
+    font-size: 1.4rem;
+}
+
+.truths-prompt {
+    margin: 0;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.truth-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.truth-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem 1.2rem 1.1rem;
+    text-align: left;
+    background: var(--panel);
+    border: 0.2rem solid var(--panel-border);
+    border-radius: 1.4rem;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.truth-num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #0f0c29;
+    background: var(--accent-2);
+    border-radius: 50%;
+}
+
+.truth-text {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.truth-verdict {
+    margin: 0.2rem 0 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.truth-why {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.truth-card.lie {
+    background: rgba(255, 90, 90, 0.16);
+    border-color: var(--danger);
+    box-shadow: 0 0 1.6rem rgba(255, 90, 90, 0.45);
+}
+
+.truth-card.lie .truth-num {
+    background: var(--danger);
+}
+
+.truth-card.lie .truth-verdict {
+    color: var(--danger);
+}
+
+.truth-card.truth {
+    background: rgba(125, 255, 168, 0.13);
+    border-color: var(--good);
+    box-shadow: 0 0 1.4rem rgba(125, 255, 168, 0.35);
+}
+
+.truth-card.truth .truth-num {
+    background: var(--good);
+}
+
+.truth-card.truth .truth-verdict {
+    color: var(--good);
+}
+
+.vote-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 0.6rem 0.9rem;
+}
+
+.vote-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--panel);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 1rem;
+}
+
+.vote-who {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.vote-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.vote-status {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.pick-group {
+    display: flex;
+    flex: none;
+    gap: 0.4rem;
+}
+
+.pick-btn {
+    width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--fg);
+    background: rgba(0, 0, 0, 0.35);
+    border: 0.15rem solid var(--panel-border);
+    border-radius: 0.8rem;
+    transition: background 0.12s, border-color 0.12s;
+}
+
+.pick-btn:hover:not(:disabled),
+.pick-btn:focus-visible {
+    background: rgba(255, 110, 199, 0.25);
+    border-color: var(--accent);
+}
+
+.pick-btn.picked {
+    color: #0f0c29;
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+}
+
+.pick-btn:disabled {
+    cursor: default;
+}
+
+.pick-btn.picked:disabled {
+    opacity: 1;
+}
+
+.vote-row.right {
+    border-color: var(--good);
+}
+
+.vote-row.right .vote-status {
+    color: var(--good);
+}
+
+.vote-row.right .pick-btn.picked {
+    background: var(--good);
+    border-color: var(--good);
+}
+
+.vote-row.wrong {
+    border-color: var(--danger);
+}
+
+.vote-row.wrong .vote-status {
+    color: var(--danger);
+}
+
+.vote-row.wrong .pick-btn.picked {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.truths-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.truths-actions button {
+    min-width: 18rem;
+}
+
+/* ---------- Custom Trivia (shares the Two Truths layout) ---------- */
+
+.trivia-question {
+    margin: 0;
+    text-align: center;
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.trivia-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+}
+
+/* An answer card is a Two Truths card laid out as a row: letter, answer, verdict. */
+.option-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1.1rem;
+}
+
+.option-card .truth-text {
+    flex: 1;
+    font-size: 1.5rem;
+}
+
+.option-card .truth-verdict {
+    flex: none;
+    margin: 0;
+}
+
+.truth-card.dim {
+    opacity: 0.5;
+}
+
+.trivia-fact {
+    margin: 0;
+    padding: 0.6rem 1.1rem;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+    background: rgba(255, 110, 199, 0.14);
+    border: 0.15rem solid var(--accent);
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+}
+
 /* ---------- Wide screens: two columns so setup fits on one projector screen ---------- */
 
 @media (min-width: 1100px) {
@@ -483,6 +956,7 @@ button:disabled {
         grid-template-areas:
             "players vibe"
             "players theme"
+            "players timer"
             "players critic"
             "error   error"
             "start   start";
@@ -493,6 +967,7 @@ button:disabled {
     .field-players { grid-area: players; display: flex; flex-direction: column; }
     .field-vibe { grid-area: vibe; }
     .field-theme { grid-area: theme; }
+    .field-timer { grid-area: timer; }
     .field-critic { grid-area: critic; }
     #error { grid-area: error; }
     #start { grid-area: start; }
@@ -515,11 +990,58 @@ button:disabled {
     .secret-card.imposter .card-detail { font-size: 1.4rem; }
     #pass button.primary,
     #card button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
+
+    #discussion,
+    #vote,
+    #eliminated,
+    #result { gap: 0.6rem; }
+    .discussion-out { font-size: 1rem; }
+    .discussion-free { font-size: 1.3rem; }
+    #eliminated button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
+    .discussion-question { font-size: 2rem; }
+    .timer { font-size: 3.8rem; }
+    .timer-note { font-size: 1.2rem; }
+    .category-chip { font-size: 1.1rem; }
+    .vote-btn { padding: 0.8rem 0.8rem; font-size: 1.5rem; }
+    .result-headline { font-size: 2.4rem; }
+    .result-line,
+    .result-points { font-size: 1.15rem; }
+    .result-reveal { padding: 0.6rem 1.2rem 0.8rem; }
+    .scoreboard li { font-size: 1.05rem; padding: 0.25rem 0.8rem; }
+    #discussion button.primary,
+    #result button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
+
+    #truths,
+    #trivia { gap: 0.5rem; }
+    .truths-head .timer { font-size: 2.4rem; }
+    .truths-head .timer-note { font-size: 1.1rem; }
+    .truths-prompt { font-size: 1.1rem; }
+    .truth-card { padding: 0.7rem 0.9rem 0.8rem; gap: 0.3rem; }
+    .truth-num { width: 2rem; height: 2rem; font-size: 1.2rem; }
+    .truth-text { font-size: 1.3rem; }
+    .truth-verdict,
+    .truth-why { font-size: 0.95rem; }
+    .vote-row { padding: 0.25rem 0.6rem; }
+    .vote-name { font-size: 1.1rem; }
+    .vote-status { font-size: 0.85rem; }
+    .pick-btn { width: 2.3rem; height: 2.3rem; font-size: 1.2rem; }
+    .truths-actions button { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
+    .trivia-question { font-size: 1.7rem; }
+    .trivia-fact { font-size: 1rem; padding: 0.4rem 0.8rem; }
+    .option-card { padding: 0.5rem 0.8rem; }
+    .option-card .truth-text { font-size: 1.15rem; }
+    #triviaend { gap: 0.6rem; }
+    #triviaend button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
 }
 
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 640px) {
+    .truth-cards,
+    .trivia-options {
+        grid-template-columns: 1fr;
+    }
+
     .game-grid {
         grid-template-columns: 1fr;
     }
