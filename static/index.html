@@ -10,8 +10,7 @@
     <div id="layout" class="layout">
     <main id="app">
         <header id="hero" class="hero">
-            <h1>Party Starter</h1>
-            <p class="subtitle">AI-powered icebreaker games for the whole room.</p>
+            <h1 class="wordmark">Party Starter</h1>
         </header>
 
         <!-- Setup screen -->
@@ -51,7 +50,7 @@
 
             <section class="field field-critic">
                 <label class="toggle">
-                    <input id="critic-on" name="critic_on" type="checkbox" checked>
+                    <input id="critic-on" name="critic_on" type="checkbox" role="switch" checked>
                     <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
                     <span class="toggle-text">Critic <strong id="critic-state">ON</strong></span>
                 </label>
@@ -60,7 +59,7 @@
 
             <p id="error" class="error" role="alert" hidden></p>
 
-            <button id="start" class="primary" type="submit">Pick a game</button>
+            <button id="start" class="primary" type="submit">Continue</button>
         </form>
 
         <!-- Game menu -->
@@ -72,51 +71,45 @@
 
             <div class="game-grid">
                 <button class="game-card" type="button" data-mode="imposter">
-                    <span class="game-emoji" aria-hidden="true">🕵️</span>
+                    <span class="game-num" aria-hidden="true">01</span>
                     <span class="game-title">Who's the Imposter</span>
-                    <span class="game-desc">Everyone gets a secret word except one sneaky imposter.</span>
+                    <span class="game-desc">Everyone knows the word except one.</span>
                 </button>
                 <button class="game-card" type="button" data-mode="two_truths">
-                    <span class="game-emoji" aria-hidden="true">🤥</span>
+                    <span class="game-num" aria-hidden="true">02</span>
                     <span class="game-title">AI Two Truths &amp; a Lie</span>
-                    <span class="game-desc">Two weird-but-real facts and one fake. Spot the lie.</span>
+                    <span class="game-desc">Two real facts and one fake.</span>
                 </button>
                 <button class="game-card" type="button" data-mode="trivia">
-                    <span class="game-emoji" aria-hidden="true">🧠</span>
+                    <span class="game-num" aria-hidden="true">03</span>
                     <span class="game-title">Custom Trivia</span>
-                    <span class="game-desc">Five questions on your theme, from easy to brutal.</span>
+                    <span class="game-desc">Five questions on your theme.</span>
                 </button>
             </div>
-
-            <!-- Behind the scenes: how the last round was made. Hidden until a round has been played. -->
-            <section id="behind" class="behind" aria-labelledby="behind-title" hidden>
-                <div class="behind-bar">
-                    <h3 id="behind-title" class="behind-title">🎬 Behind the scenes</h3>
-                    <p id="behind-for" class="behind-for"></p>
-                    <p class="behind-stat">Drafts reviewed <strong id="behind-drafts"></strong></p>
-                    <p class="behind-stat">Final score <strong id="behind-score"></strong>
-                        <span id="behind-breakdown" class="behind-breakdown" hidden></span></p>
-                    <p class="behind-stat">Time <strong id="behind-time"></strong></p>
-                </div>
-                <!-- The critic's feedback can quote the secret word, so it stays closed. The text is
-                     only put in the page while this is open (see renderSpoilers in game.js). -->
-                <details id="spoilers" class="spoilers">
-                    <summary>spoilers</summary>
-                    <div id="spoilers-body" class="spoilers-body"></div>
-                </details>
-            </section>
 
             <div class="menu-actions">
                 <p id="used-note" class="hint"></p>
                 <button id="edit-setup" class="secondary" type="button">Change players or settings</button>
             </div>
+
+            <!-- How the last round was made. Hidden until a round has been played. -->
+            <section id="behind" class="behind" aria-label="How the last round was made" hidden>
+                <div class="behind-bar">
+                    <p id="behind-stats" class="behind-stats"></p>
+                    <!-- The critic's feedback can quote the secret word, so it stays closed. The text is
+                         only put in the page while this is open (see renderSpoilers in game.js). -->
+                    <button id="spoilers" class="text-toggle" type="button"
+                            aria-expanded="false" aria-controls="spoilers-body">Show critic notes</button>
+                </div>
+                <div id="spoilers-body" class="spoilers-body" hidden></div>
+            </section>
         </section>
 
         <!-- Loading screen -->
         <section id="loading" class="screen center" hidden aria-live="polite">
-            <div class="spinner" aria-hidden="true"></div>
-            <p class="big" id="loading-draft">🎩 The Game Master is drafting...</p>
-            <p class="big" id="loading-review">🧐 The critic is reviewing...</p>
+            <p class="loading-text" id="loading-draft">The Game Master is drafting...</p>
+            <p class="loading-text" id="loading-review">The critic is reviewing...</p>
+            <div class="progress" aria-hidden="true"><span class="progress-bar"></span></div>
             <p class="hint" id="loading-detail"></p>
         </section>
 
@@ -259,7 +252,7 @@
 
     <!-- Scoreboard: every player's total for the whole session, highest first -->
     <aside id="sidebar" class="sidebar" aria-label="Scoreboard" hidden>
-        <h2 class="sidebar-title">🏆 Scoreboard</h2>
+        <h2 class="sidebar-title">Scoreboard</h2>
         <ol id="sidebar-list" class="sidebar-list"></ol>
     </aside>
     </div>

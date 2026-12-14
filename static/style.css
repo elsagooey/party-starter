@@ -1,64 +1,143 @@
-/* Party Starter - shared screen styles (dark party theme, projector-friendly) */
+/* Party Starter - shared screen styles
+   Flat editorial dark theme (Linear / Vercel), projector-friendly.
+   Palette: bg #0E0E10, surface #17171A, border #26262B, text #F4F4F5 / #8A8A93, one accent #FF5A36.
+   No gradients, glows, text shadows or pill shapes. Radius 10px max. 8px spacing grid. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap");
 
 :root {
-    --bg: #0f0c29;
-    --panel: rgba(255, 255, 255, 0.07);
-    --panel-border: rgba(255, 255, 255, 0.28);
-    --fg: #ffffff;
-    --muted: #cfc8ee;
-    --accent: #ff6ec7;
-    --accent-2: #5ef2ff;
-    --danger: #ff8a8a;
-    --good: #7dffa8;
-    --radius: 1.1rem;
+    --bg: #0e0e10;
+    --surface: #17171a;
+    --border: #26262b;
+    --fg: #f4f4f5;
+    --muted: #8a8a93;
+    --accent: #ff5a36;
+    --on-accent: #0e0e10; /* text on top of the accent colour */
+
+    --radius: 10px;
+    --radius-sm: 6px;
+
+    /* 8px spacing grid (rem, so the fit-to-window script in game.js can scale everything) */
+    --s1: 0.5rem;
+    --s2: 1rem;
+    --s3: 1.5rem;
+    --s4: 2rem;
+    --s5: 2.5rem;
+    --s6: 3rem;
+
+    --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* Type scale (at a 16px root): body 18-20px, game content 48-72px */
+    --t-body: 1.125rem;
+    --t-label: 1.25rem;
+    --t-title: 1.5rem;
+    --t-card: 2rem;
+    --t-lg: 3rem;
+    --t-xl: 3.5rem;
+    --t-display: 4.5rem;
+}
+
+@media (min-width: 1600px) {
+    :root {
+        --t-body: 1.25rem;
+        --t-label: 1.375rem;
+    }
+}
+
+/* Short screens: scale the big type down so imposter screens still fit without scrolling. */
+@media (max-height: 760px) {
+    :root {
+        --t-card: 1.5rem;
+        --t-lg: 2.5rem;
+        --t-xl: 3rem;
+        --t-display: 3.5rem;
+    }
 }
 
 * {
     box-sizing: border-box;
 }
 
-html {
-    /* Scales with the screen: ~18px on a laptop, up to ~28px on a projector. */
-    font-size: clamp(18px, 1.4vw, 28px);
-}
-
 body {
     margin: 0;
     min-height: 100vh;
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e) fixed;
+    background: var(--bg);
     color: var(--fg);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.35;
+    font-family: var(--font-ui);
+    font-size: var(--t-body);
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
 [hidden] {
     display: none !important;
 }
 
-#app {
-    width: min(70rem, 100%);
+/* Headings and big game text use Inter Tight 700, tight tracking. */
+h1,
+h2,
+h3,
+.big,
+.menu-title,
+.game-title,
+.pass-text,
+.pass-name,
+.card-role,
+.card-value,
+.discussion-question,
+.discussion-free,
+.timer,
+.result-headline,
+.trivia-question,
+.truth-text,
+.truth-num,
+.vote-btn,
+.rate-btn,
+.side-total {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.layout {
+    width: 100%;
+    max-width: 1100px;
     margin: 0 auto;
-    padding: 1rem 1.5rem 1.5rem;
+    padding: var(--s3) var(--s4);
+}
+
+#app {
+    width: 100%;
 }
 
 /* ---------- Header ---------- */
 
 .hero {
-    text-align: center;
-    margin-bottom: 1rem;
+    margin-bottom: var(--s5);
+    text-align: left;
 }
 
+/* Small wordmark, top left. */
 h1 {
-    font-size: 2.6rem;
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
     margin: 0;
-    color: var(--accent);
-    text-shadow: 0 0 1.2rem rgba(255, 110, 199, 0.55);
+    font-size: var(--t-label);
+    line-height: 1.2;
+    color: var(--fg);
 }
 
-.subtitle {
-    font-size: 1.1rem;
-    margin: 0;
-    color: var(--muted);
+/* The single accent as a brand mark. */
+h1::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 3px;
 }
 
 /* ---------- Layout ---------- */
@@ -66,21 +145,25 @@ h1 {
 .screen {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    align-items: stretch;
+    gap: var(--s4);
+}
+
+.screen > button {
+    align-self: flex-start;
 }
 
 .screen.center {
-    align-items: center;
-    text-align: center;
-    padding: 3rem 0;
+    align-items: flex-start;
+    text-align: left;
+    padding: var(--s6) 0;
 }
 
 .field h2 {
-    font-size: 1.15rem;
-    margin: 0 0 0.5rem;
-    color: var(--accent-2);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    margin: 0 0 var(--s1);
+    font-size: var(--t-title);
+    line-height: 1.2;
+    color: var(--fg);
 }
 
 .field h2 label {
@@ -88,22 +171,23 @@ h1 {
 }
 
 .optional {
-    color: var(--muted);
-    text-transform: none;
-    letter-spacing: 0;
+    font-family: var(--font-ui);
+    font-size: var(--t-body);
     font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
 }
 
 .hint {
-    margin: 0 0 0.6rem;
-    font-size: 0.85rem;
+    margin: 0 0 var(--s2);
+    font-size: var(--t-body);
     color: var(--muted);
 }
 
 .big {
-    font-size: 2.4rem;
-    font-weight: 700;
     margin: 0;
+    font-size: var(--t-lg);
+    line-height: 1.1;
 }
 
 /* ---------- Text inputs ---------- */
@@ -111,102 +195,112 @@ h1 {
 textarea,
 input[type="text"] {
     width: 100%;
-    padding: 0.75rem 1rem;
+    padding: var(--s2);
     font: inherit;
-    font-size: 1.2rem;
+    font-size: var(--t-label);
     color: var(--fg);
-    background: rgba(0, 0, 0, 0.35);
-    border: 0.15rem solid var(--panel-border);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
 }
 
 textarea {
     resize: vertical;
-    min-height: 8rem;
+    min-height: 192px;
 }
 
 textarea::placeholder,
 input::placeholder {
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--muted);
 }
 
-/* ---------- Focus (visible for everyone, including from across the room) ---------- */
+/* ---------- Focus (visible from across the room) ---------- */
 
 textarea:focus-visible,
 input[type="text"]:focus-visible,
 button:focus-visible,
-.spoilers summary:focus-visible,
 .chip input:focus-visible + span,
 .toggle input:focus-visible + .toggle-track {
-    outline: 0.2rem solid var(--accent-2);
-    outline-offset: 0.2rem;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+textarea:focus-visible,
+input[type="text"]:focus-visible {
+    border-color: var(--accent);
 }
 
 /* ---------- Game menu ---------- */
 
-/* Tighter than the other screens so the cards, the Behind the scenes panel and the buttons
-   all fit in one projector window. */
 #menu {
-    gap: 1rem;
+    gap: var(--s3);
 }
 
 .menu-head {
-    text-align: center;
+    text-align: left;
 }
 
 .menu-title {
     margin: 0;
-    font-size: 1.9rem;
-    color: var(--accent-2);
+    font-size: var(--t-lg);
+    line-height: 1.1;
+    color: var(--fg);
 }
 
 .menu-head .hint {
-    margin: 0.3rem 0 0;
-    font-size: 1rem;
+    margin: var(--s1) 0 0;
 }
 
 .game-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.2rem;
+    gap: var(--s2);
 }
 
 .game-card {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    min-height: 0;
-    padding: 1rem 1rem;
-    text-align: center;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--s1);
+    padding: var(--s3);
+    text-align: left;
     color: var(--fg);
-    background: var(--panel);
-    border: 0.2rem solid var(--panel-border);
-    border-radius: 1.4rem;
-    transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.12s;
 }
 
 .game-card:hover,
 .game-card:focus-visible {
-    transform: translateY(-0.25rem);
-    background: rgba(255, 110, 199, 0.2);
     border-color: var(--accent);
-    box-shadow: 0 0 1.6rem rgba(255, 110, 199, 0.5);
 }
 
-.game-emoji {
-    font-size: 3.2rem;
+.game-num {
+    margin-bottom: var(--s3);
+    font-family: var(--font-display);
+    font-size: var(--t-label);
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    transition: color 0.12s;
+}
+
+.game-card:hover .game-num,
+.game-card:focus-visible .game-num {
+    color: var(--accent);
 }
 
 .game-title {
-    font-size: 1.45rem;
-    font-weight: 800;
+    font-size: var(--t-title);
+    line-height: 1.2;
 }
 
 .game-desc {
-    font-size: 1.1rem;
+    font-size: var(--t-body);
     color: var(--muted);
 }
 
@@ -214,8 +308,8 @@ button:focus-visible,
     display: flex;
     flex-flow: row wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem 1.2rem;
+    justify-content: flex-start;
+    gap: var(--s1) var(--s3);
 }
 
 .menu-actions .hint {
@@ -225,127 +319,89 @@ button:focus-visible,
 /* ---------- Behind the scenes ---------- */
 
 .behind {
-    align-self: center;
-    width: min(54rem, 100%);
-    padding: 0.55rem 1rem 0.65rem;
-    text-align: center;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 1.1rem;
+    align-self: stretch;
+    padding-top: var(--s2);
+    text-align: left;
+    border-top: 1px solid var(--border);
 }
 
 .behind-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    justify-content: center;
-    gap: 0.15rem 1.4rem;
+    justify-content: space-between;
+    gap: var(--s1) var(--s3);
 }
 
-.behind-title {
+.behind-stats {
     margin: 0;
-    font-size: 1rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent-2);
-}
-
-.behind-for {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--accent);
-}
-
-.behind-stat {
-    margin: 0;
-    font-size: 1rem;
+    font-size: var(--t-body);
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
 }
 
-.behind-stat strong {
-    margin-left: 0.2rem;
-    font-size: 1.2rem;
+/* Plain-text toggle: looks like text, not a button. */
+.text-toggle {
+    padding: 0;
+    font: inherit;
+    font-size: var(--t-body);
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-radius: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--border);
+    transition: color 0.12s;
+}
+
+.text-toggle:hover {
     color: var(--fg);
-}
-
-.behind-breakdown {
-    font-size: 0.85rem;
-}
-
-.spoilers {
-    margin-top: 0.45rem;
-}
-
-.spoilers summary {
-    display: inline-block;
-    padding: 0.1rem 0.9rem;
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--danger);
-    cursor: pointer;
-    list-style: none;
-    border: 0.12rem dashed var(--danger);
-    border-radius: 999px;
-}
-
-.spoilers summary::-webkit-details-marker {
-    display: none;
-}
-
-.spoilers summary::before {
-    content: "\25B8  ";
-}
-
-.spoilers[open] summary::before {
-    content: "\25BE  ";
+    text-decoration-color: var(--muted);
 }
 
 .spoilers-body {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    max-height: 14rem;
-    margin-top: 0.6rem;
+    gap: var(--s2);
+    max-height: 280px;
+    margin-top: var(--s2);
     overflow-y: auto;
     text-align: left;
 }
 
 .spoiler-draft {
-    padding: 0.5rem 0.8rem;
-    background: rgba(0, 0, 0, 0.3);
-    border: 0.12rem solid transparent;
-    border-radius: 0.8rem;
+    padding-top: var(--s2);
+    border-top: 1px solid var(--border);
 }
 
-.spoiler-draft.kept {
-    border-color: var(--good);
+.spoiler-draft.kept .spoiler-head {
+    color: var(--accent);
 }
 
 .spoiler-head {
     margin: 0;
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--accent-2);
+    font-weight: 600;
+    color: var(--fg);
 }
 
 .spoiler-scores {
-    margin: 0.1rem 0 0;
-    font-size: 0.85rem;
+    margin: 0;
     color: var(--muted);
 }
 
 .spoiler-text {
-    margin: 0.3rem 0 0;
-    font-size: 0.95rem;
-    line-height: 1.35;
+    margin: var(--s1) 0 0;
+    line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .spoiler-error {
-    color: var(--danger);
+    color: var(--accent);
 }
+
+/* ---------- Segmented controls (vibe, timer, pick, rate) ---------- */
 
 .chip input,
 .toggle input {
@@ -354,38 +410,46 @@ button:focus-visible,
     pointer-events: none;
 }
 
-/* ---------- Vibe chips ---------- */
+.chip-row,
+.pick-group,
+.rate-row {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
 
 .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.7rem;
+    overflow-x: auto;
 }
 
 .chip {
     position: relative;
+    flex: none;
     cursor: pointer;
 }
 
 .chip span {
-    display: inline-block;
-    padding: 0.55rem 1.2rem;
-    font-size: 1.15rem;
-    font-weight: 600;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 999px;
-    transition: background 0.12s, border-color 0.12s;
+    display: block;
+    padding: var(--s1) var(--s3);
+    font-size: var(--t-body);
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    transition: color 0.12s, background 0.12s;
 }
 
 .chip:hover span {
-    background: rgba(255, 255, 255, 0.14);
+    color: var(--fg);
 }
 
 .chip input:checked + span {
-    background: var(--accent-2);
-    border-color: var(--accent-2);
-    color: #0f0c29;
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
 /* ---------- Critic toggle ---------- */
@@ -394,29 +458,30 @@ button:focus-visible,
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.9rem;
+    gap: var(--s2);
     cursor: pointer;
 }
 
 .toggle-track {
     position: relative;
-    width: 3.6rem;
-    height: 2rem;
-    background: rgba(255, 255, 255, 0.2);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 999px;
-    transition: background 0.15s;
+    flex: none;
+    width: 56px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: background 0.12s, border-color 0.12s;
 }
 
 .toggle-thumb {
     position: absolute;
-    top: 0.15rem;
-    left: 0.15rem;
-    width: 1.4rem;
-    height: 1.4rem;
-    background: #fff;
-    border-radius: 50%;
-    transition: transform 0.15s;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    background: var(--muted);
+    border-radius: 4px;
+    transition: transform 0.12s, background 0.12s;
 }
 
 .toggle input:checked + .toggle-track {
@@ -425,12 +490,13 @@ button:focus-visible,
 }
 
 .toggle input:checked + .toggle-track .toggle-thumb {
-    transform: translateX(1.6rem);
+    background: var(--on-accent);
+    transform: translateX(24px);
 }
 
 .toggle-text {
-    font-size: 1.4rem;
-    font-weight: 600;
+    font-size: var(--t-label);
+    font-weight: 500;
 }
 
 /* ---------- Buttons ---------- */
@@ -443,30 +509,40 @@ button {
 }
 
 button.primary {
-    padding: 0.8rem 1.5rem;
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #0f0c29;
-    background: linear-gradient(90deg, var(--accent), #ffb86e);
-    box-shadow: 0 0 1.5rem rgba(255, 110, 199, 0.5);
-    transition: transform 0.12s;
+    padding: var(--s2) var(--s4);
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--on-accent);
+    background: var(--accent);
+    transition: filter 0.12s;
 }
 
-button.primary:hover {
-    transform: scale(1.015);
+button.primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+/* Setup's Continue button spans the full width. */
+#start {
+    width: 100%;
+    align-self: stretch;
 }
 
 button.secondary {
-    padding: 0.7rem 1.6rem;
-    font-size: 1.2rem;
-    font-weight: 700;
+    padding: var(--s1) var(--s3);
+    font-size: var(--t-body);
+    font-weight: 500;
     color: var(--fg);
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.12s;
+}
+
+button.secondary:hover:not(:disabled) {
+    border-color: var(--muted);
 }
 
 button:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -474,34 +550,53 @@ button:disabled {
 
 .error {
     margin: 0;
-    padding: 0.8rem 1.1rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--danger);
-    background: rgba(255, 90, 90, 0.12);
-    border: 0.15rem solid var(--danger);
+    padding: var(--s2) var(--s3);
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--accent);
     border-radius: var(--radius);
 }
 
 /* ---------- Loading ---------- */
 
-.spinner {
-    width: 4rem;
-    height: 4rem;
-    border: 0.45rem solid rgba(255, 255, 255, 0.2);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.9s linear infinite;
+.loading-text {
+    margin: 0;
+    font-size: var(--t-label);
+    color: var(--fg);
 }
 
-@keyframes spin {
+/* Thin indeterminate progress bar. */
+.progress {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 2px;
+    overflow: hidden;
+    background: var(--border);
+}
+
+.progress-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    background: var(--accent);
+    animation: slide 1.4s ease-in-out infinite;
+}
+
+@keyframes slide {
+    from {
+        transform: translateX(-100%);
+    }
+
     to {
-        transform: rotate(360deg);
+        transform: translateX(250%);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .spinner {
+    .progress-bar {
         animation-duration: 3s;
     }
 
@@ -512,7 +607,7 @@ button:disabled {
 
 /* ---------- Who's the Imposter: pass the laptop + secret card ---------- */
 
-/* The title is hidden on these screens, so center the content in the viewport. */
+/* The title is hidden on these screens, so centre the content vertically in the viewport. */
 #pass,
 #card,
 #discussion,
@@ -522,171 +617,160 @@ button:disabled {
 #eliminated,
 #rate {
     justify-content: center;
-    gap: 1rem;
-    padding: 0.5rem 0;
-    min-height: calc(100vh - 2.5rem);
+    gap: var(--s2);
+    padding: var(--s1) 0;
+    min-height: calc(100vh - 48px);
 }
 
 .pass-step {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--muted);
 }
 
 .pass-text {
     margin: 0;
-    font-size: 2rem;
+    font-size: var(--t-card);
+    line-height: 1.1;
+    color: var(--muted);
 }
 
 .pass-name {
     margin: 0;
     max-width: 100%;
-    font-size: 4.5rem;
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--accent);
-    text-shadow: 0 0 1.5rem rgba(255, 110, 199, 0.6);
+    font-size: var(--t-display);
+    line-height: 1.05;
+    color: var(--fg);
     overflow-wrap: anywhere;
 }
 
 .card-for {
     margin: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--accent-2);
+    font-size: var(--t-label);
+    font-weight: 500;
+    color: var(--muted);
 }
 
+/* The card is plain type on the plain background: the word is the screen. */
 .secret-card {
-    width: min(40rem, 100%);
-    padding: 1.6rem 1.8rem;
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    text-align: center;
-    background: rgba(94, 242, 255, 0.12);
-    border: 0.2rem solid var(--accent-2);
-    border-radius: 1.4rem;
-    box-shadow: 0 0 1.6rem rgba(94, 242, 255, 0.35);
+    gap: 4px;
+    text-align: left;
 }
 
+/* The imposter's card is the one place the accent is a whole background. */
 .secret-card.imposter {
-    background: rgba(255, 90, 90, 0.16);
-    border-color: var(--danger);
-    box-shadow: 0 0 1.8rem rgba(255, 90, 90, 0.5);
+    padding: var(--s5) var(--s6);
+    color: var(--on-accent);
+    background: var(--accent);
+    border-radius: var(--radius);
+}
+
+.secret-card.imposter .card-label {
+    color: rgba(14, 14, 16, 0.7);
 }
 
 .card-role {
-    margin: 0 0 0.6rem;
-    font-size: 2.4rem;
-    font-weight: 900;
-    line-height: 1.1;
-    color: var(--danger);
+    margin: 0 0 var(--s2);
+    font-size: var(--t-display);
+    line-height: 1;
+    color: var(--on-accent);
 }
 
 .card-label {
-    margin: 0.6rem 0 0;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    margin: var(--s1) 0 0;
+    font-size: var(--t-body);
+    font-weight: 500;
     color: var(--muted);
 }
 
 .card-value {
     margin: 0;
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: var(--t-card);
+    line-height: 1.15;
     overflow-wrap: anywhere;
 }
 
+/* The secret word: as large as fits the width. */
 .card-detail {
-    font-size: 3rem;
-    font-weight: 800;
-    line-height: 1.15;
+    font-size: clamp(4rem, 12vw, 8.5rem);
+    line-height: 1;
 }
 
 .secret-card.imposter .card-detail {
-    font-size: 1.9rem;
-    font-weight: 700;
+    font-size: var(--t-lg);
+    line-height: 1.1;
 }
 
 /* ---------- Imposter: discussion, vote, result ---------- */
 
 .discussion-label {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--muted);
 }
 
 .category-chip {
     margin: 0;
-    padding: 0.3rem 1.1rem;
-    font-size: 1.3rem;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 999px;
+    padding: var(--s1) var(--s2);
+    font-size: var(--t-label);
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
 }
 
 .category-chip strong {
-    color: var(--accent-2);
+    font-weight: 600;
+    color: var(--fg);
 }
 
 .discussion-question {
     margin: 0;
     max-width: 100%;
-    font-size: 2.8rem;
-    font-weight: 800;
-    line-height: 1.2;
+    font-size: var(--t-lg);
+    line-height: 1.15;
     overflow-wrap: anywhere;
 }
 
 .discussion-out {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: var(--t-label);
     color: var(--muted);
     overflow-wrap: anywhere;
 }
 
 .discussion-free {
     margin: 0;
-    font-size: 1.8rem;
-    font-weight: 800;
-    color: var(--accent-2);
+    font-size: var(--t-card);
+    color: var(--fg);
 }
 
 .timer {
     margin: 0;
-    font-size: 5.5rem;
-    font-weight: 800;
+    font-size: var(--t-display);
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    color: var(--accent-2);
-    text-shadow: 0 0 1.4rem rgba(94, 242, 255, 0.5);
+    color: var(--fg);
 }
 
 .timer.timeup {
-    color: var(--danger);
-    text-shadow: 0 0 1.4rem rgba(255, 90, 90, 0.6);
+    color: var(--accent);
     animation: pulse 1s ease-in-out infinite;
 }
 
 .timer-note {
     margin: 0;
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--danger);
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--accent);
 }
 
 @keyframes pulse {
     50% {
-        opacity: 0.55;
+        opacity: 0.5;
     }
 }
 
@@ -698,74 +782,71 @@ button:disabled {
 
 .vote-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 1rem;
-    width: min(60rem, 100%);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--s2);
+    width: 100%;
 }
 
 .vote-btn {
-    padding: 1.1rem 1rem;
-    font-size: 1.9rem;
-    font-weight: 800;
+    padding: var(--s3);
+    font-size: var(--t-card);
+    line-height: 1.1;
+    text-align: left;
     color: var(--fg);
-    background: var(--panel);
-    border: 0.2rem solid var(--panel-border);
-    border-radius: 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     overflow-wrap: anywhere;
-    transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    transition: border-color 0.12s;
 }
 
 .vote-btn:hover,
 .vote-btn:focus-visible {
-    transform: translateY(-0.15rem);
-    background: rgba(255, 110, 199, 0.2);
     border-color: var(--accent);
-    box-shadow: 0 0 1.4rem rgba(255, 110, 199, 0.5);
 }
 
 .result-headline {
     margin: 0;
-    font-size: 3.4rem;
-    font-weight: 900;
+    font-size: var(--t-xl);
     line-height: 1.1;
+    color: var(--fg);
 }
 
 .result-headline.caught {
-    color: var(--accent-2);
+    color: var(--fg);
 }
 
 .result-headline.escaped {
-    color: var(--danger);
+    color: var(--accent);
 }
 
 .result-line {
     margin: 0;
-    font-size: 1.4rem;
+    font-size: var(--t-label);
     color: var(--muted);
     overflow-wrap: anywhere;
 }
 
 .result-reveal {
-    width: min(40rem, 100%);
-    padding: 1rem 1.6rem 1.2rem;
+    width: min(640px, 100%);
+    padding: var(--s3) var(--s4);
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    text-align: center;
-    background: var(--panel);
-    border: 0.2rem solid var(--panel-border);
-    border-radius: 1.4rem;
+    gap: 4px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .result-imposter {
-    color: var(--danger);
-    font-weight: 900;
+    color: var(--accent);
 }
 
 .result-points {
     margin: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
+    font-size: var(--t-label);
+    font-weight: 600;
     color: var(--accent);
     overflow-wrap: anywhere;
 }
@@ -776,165 +857,160 @@ button:disabled {
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
+    justify-content: flex-start;
+    gap: var(--s1);
 }
 
 .scoreboard li {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
-    padding: 0.35rem 1rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 999px;
+    gap: var(--s1);
+    padding: var(--s1) var(--s2);
+    font-size: var(--t-label);
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
 }
 
 .score-total {
-    color: var(--accent-2);
+    font-size: var(--t-label);
     font-variant-numeric: tabular-nums;
+    color: var(--fg);
 }
 
 .score-gain {
-    font-size: 0.9em;
+    font-size: var(--t-body);
+    font-weight: 600;
     color: var(--accent);
 }
 
 /* ---------- Two Truths and a Lie ---------- */
 
-/* The title is hidden on this screen, so center the content in the viewport. */
 #truths,
 #trivia {
     align-items: stretch;
     justify-content: center;
-    gap: 0.8rem;
-    padding: 0.5rem 0;
-    min-height: calc(100vh - 2.5rem);
+    gap: var(--s2);
+    padding: var(--s1) 0;
+    min-height: calc(100vh - 48px);
 }
 
 .truths-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.4rem 1.6rem;
+    justify-content: flex-start;
+    gap: var(--s1) var(--s3);
 }
 
 .truths-head .timer {
-    font-size: 3.4rem;
-}
-
-.truths-head .timer-note {
-    font-size: 1.4rem;
+    font-size: var(--t-xl);
 }
 
 .truths-prompt {
     margin: 0;
-    text-align: center;
-    font-size: 1.4rem;
-    font-weight: 700;
+    text-align: left;
+    font-size: var(--t-label);
+    font-weight: 500;
+    color: var(--muted);
 }
 
-.truth-cards {
+/* Statements are a plain numbered list. On reveal the lie gets an orange left border. */
+.truth-cards,
+.trivia-options {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid var(--border);
 }
 
 .truth-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 1rem 1.2rem 1.1rem;
+    display: grid;
+    grid-template-columns: var(--s6) minmax(0, 1fr);
+    column-gap: var(--s2);
+    align-items: start;
+    padding: var(--s2) var(--s3);
     text-align: left;
-    background: var(--panel);
-    border: 0.2rem solid var(--panel-border);
-    border-radius: 1.4rem;
-    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    border-radius: 0;
+}
+
+.truth-card > * {
+    grid-column: 2;
+}
+
+.truth-card > .truth-num {
+    grid-column: 1;
+    grid-row: 1 / span 3;
 }
 
 .truth-num {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    font-size: 1.6rem;
-    font-weight: 900;
-    color: #0f0c29;
-    background: var(--accent-2);
-    border-radius: 50%;
+    font-size: var(--t-card);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
 }
 
 .truth-text {
     margin: 0;
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.25;
+    font-size: var(--t-card);
+    line-height: 1.2;
     overflow-wrap: anywhere;
 }
 
 .truth-verdict {
-    margin: 0.2rem 0 0;
-    font-size: 1.1rem;
-    font-weight: 900;
+    margin: var(--s1) 0 0;
+    font-size: var(--t-body);
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    color: var(--muted);
 }
 
 .truth-why {
     margin: 0;
-    font-size: 1.1rem;
-    line-height: 1.3;
     color: var(--muted);
     overflow-wrap: anywhere;
 }
 
+.truth-verdict:empty,
+.truth-why:empty {
+    display: none;
+}
+
+/* The lie is the one thing that gets the accent: border, number and "LIE" label. */
 .truth-card.lie {
-    background: rgba(255, 90, 90, 0.16);
-    border-color: var(--danger);
-    box-shadow: 0 0 1.6rem rgba(255, 90, 90, 0.45);
+    border-left-color: var(--accent);
 }
 
-.truth-card.lie .truth-num {
-    background: var(--danger);
-}
-
+.truth-card.lie .truth-num,
 .truth-card.lie .truth-verdict {
-    color: var(--danger);
+    color: var(--accent);
 }
 
-.truth-card.truth {
-    background: rgba(125, 255, 168, 0.13);
-    border-color: var(--good);
-    box-shadow: 0 0 1.4rem rgba(125, 255, 168, 0.35);
-}
-
-.truth-card.truth .truth-num {
-    background: var(--good);
-}
-
+/* Truths keep the muted "TRUE" label. */
 .truth-card.truth .truth-verdict {
-    color: var(--good);
+    color: var(--muted);
 }
 
 .vote-rows {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 0.6rem 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
+    gap: var(--s1) var(--s2);
 }
 
 .vote-row {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
-    padding: 0.4rem 0.8rem;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 1rem;
+    gap: var(--s2);
+    padding: var(--s1) var(--s2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .vote-who {
@@ -946,45 +1022,45 @@ button:disabled {
 }
 
 .vote-name {
-    font-size: 1.35rem;
-    font-weight: 800;
+    font-size: var(--t-label);
+    font-weight: 600;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
 .vote-status {
-    font-size: 0.95rem;
-    font-weight: 800;
+    font-size: var(--t-body);
+    line-height: 1.3;
     color: var(--muted);
 }
 
 .pick-group {
-    display: flex;
     flex: none;
-    gap: 0.4rem;
+    background: var(--bg);
 }
 
 .pick-btn {
-    width: 2.8rem;
-    height: 2.8rem;
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: var(--fg);
-    background: rgba(0, 0, 0, 0.35);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 0.8rem;
-    transition: background 0.12s, border-color 0.12s;
+    width: var(--s5);
+    height: var(--s5);
+    font-family: var(--font-ui);
+    font-size: var(--t-label);
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border-radius: var(--radius-sm);
+    transition: color 0.12s, background 0.12s;
 }
 
 .pick-btn:hover:not(:disabled),
 .pick-btn:focus-visible {
-    background: rgba(255, 110, 199, 0.25);
-    border-color: var(--accent);
+    color: var(--fg);
+    background: var(--border);
 }
 
-.pick-btn.picked {
-    color: #0f0c29;
-    background: var(--accent-2);
-    border-color: var(--accent-2);
+.pick-btn.picked,
+.pick-btn.picked:hover:not(:disabled) {
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
 .pick-btn:disabled {
@@ -996,68 +1072,60 @@ button:disabled {
 }
 
 .vote-row.right {
-    border-color: var(--good);
+    border-color: var(--accent);
 }
 
 .vote-row.right .vote-status {
-    color: var(--good);
-}
-
-.vote-row.right .pick-btn.picked {
-    background: var(--good);
-    border-color: var(--good);
-}
-
-.vote-row.wrong {
-    border-color: var(--danger);
+    color: var(--accent);
 }
 
 .vote-row.wrong .vote-status {
-    color: var(--danger);
+    color: var(--muted);
 }
 
 .vote-row.wrong .pick-btn.picked {
-    background: var(--danger);
-    border-color: var(--danger);
+    color: var(--fg);
+    background: var(--border);
 }
 
 .truths-actions {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: var(--s2);
 }
 
 .truths-actions button {
-    min-width: 18rem;
+    min-width: 240px;
 }
 
 /* ---------- Custom Trivia (shares the Two Truths layout) ---------- */
 
 .trivia-question {
     margin: 0;
-    text-align: center;
-    font-size: 2.4rem;
-    font-weight: 800;
-    line-height: 1.2;
+    text-align: left;
+    font-size: var(--t-lg);
+    line-height: 1.15;
     overflow-wrap: anywhere;
 }
 
-.trivia-options {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.8rem;
-}
-
-/* An answer card is a Two Truths card laid out as a row: letter, answer, verdict. */
+/* Answers use the same list as Two Truths (see .trivia-options above). */
+/* An answer row is laid out as a row: letter, answer, verdict. */
 .option-card {
+    display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.8rem 1.1rem;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+}
+
+.option-card .truth-num {
+    flex: none;
+    width: var(--s6);
 }
 
 .option-card .truth-text {
     flex: 1;
-    font-size: 1.5rem;
+    font-size: var(--t-card);
 }
 
 .option-card .truth-verdict {
@@ -1066,165 +1134,149 @@ button:disabled {
 }
 
 .truth-card.dim {
-    opacity: 0.5;
+    opacity: 0.4;
+}
+
+/* The correct answer gets the orange left border. */
+.option-card.truth {
+    border-left-color: var(--accent);
+}
+
+.option-card.truth .truth-num,
+.option-card.truth .truth-verdict {
+    color: var(--accent);
 }
 
 .trivia-fact {
     margin: 0;
-    padding: 0.6rem 1.1rem;
-    text-align: center;
-    font-size: 1.25rem;
-    font-weight: 600;
-    background: rgba(255, 110, 199, 0.14);
-    border: 0.15rem solid var(--accent);
-    border-radius: 1rem;
+    padding: var(--s2) var(--s3);
+    text-align: left;
+    font-size: var(--t-label);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
     overflow-wrap: anywhere;
 }
 
 /* ---------- Scoreboard sidebar ---------- */
 
+/* Three columns with equal outer columns: the game stays centred in the window and the
+   scoreboard sits in the right column (the left one is just a balancing spacer). */
 .layout.has-sidebar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(176px, 1fr) minmax(0, 1100px) minmax(176px, 1fr);
+    column-gap: var(--s4);
     align-items: start;
+    max-width: none;
 }
 
+.layout.has-sidebar > #app {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Slim list on the right: no panel, no boxes. */
 .sidebar {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
     position: sticky;
-    top: 1rem;
-    width: 13rem;
-    max-height: calc(100vh - 2rem); /* never makes the page taller than the window */
-    margin: 1rem 1rem 1rem 0;
-    padding: 0.8rem 0.7rem;
+    top: var(--s3);
+    width: 176px;
+    max-height: calc(100vh - 48px); /* never makes the page taller than the window */
     overflow-y: auto;
-    background: var(--panel);
-    border: 0.15rem solid var(--panel-border);
-    border-radius: 1.2rem;
 }
 
 .sidebar-title {
-    margin: 0 0 0.6rem;
-    font-size: 1rem;
-    text-align: center;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent-2);
+    margin: 0 0 var(--s2);
+    font-family: var(--font-ui);
+    font-size: var(--t-body);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-align: left;
+    color: var(--muted);
 }
 
 .sidebar-list {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: var(--s1);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .side-row {
-    position: relative;
     display: grid;
-    grid-template-columns: 1.8rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.5rem;
-    background: rgba(0, 0, 0, 0.28);
-    border: 0.12rem solid transparent;
-    border-radius: 0.8rem;
-}
-
-.side-row.leader {
-    border-color: var(--accent);
-    box-shadow: 0 0 0.9rem rgba(255, 110, 199, 0.4);
-}
-
-.side-rank {
-    text-align: center;
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--muted);
+    grid-template-columns: minmax(0, 1fr) 40px auto;
+    align-items: baseline;
+    gap: var(--s1);
 }
 
 .side-name {
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.15;
+    grid-column: 1;
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
 .side-total {
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: var(--accent-2);
+    grid-column: 3;
+    font-size: var(--t-body);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    color: var(--muted);
 }
 
-/* "+n" badge pinned to the row's corner so it never changes the row's size. */
+/* The leader's score is the one orange number. */
+.side-row.leader .side-total {
+    color: var(--accent);
+}
+
+/* "+n" in the spare column, so it never changes the row's size. */
 .side-gain {
-    position: absolute;
-    top: -0.45rem;
-    right: 0.3rem;
-    padding: 0 0.4rem;
-    font-size: 0.85rem;
-    font-weight: 900;
-    color: #0f0c29;
-    background: var(--good);
-    border-radius: 999px;
-    animation: side-pop 0.4s ease-out;
-}
-
-.side-row.bump {
-    animation: side-bump 1.6s ease-out;
-}
-
-@keyframes side-bump {
-    from {
-        background: rgba(125, 255, 168, 0.5);
-    }
-
-    to {
-        background: rgba(0, 0, 0, 0.28);
-    }
+    grid-column: 2;
+    justify-self: end;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    animation: side-pop 0.3s ease-out;
 }
 
 @keyframes side-pop {
     from {
-        transform: scale(0.4);
         opacity: 0;
     }
 
     to {
-        transform: none;
         opacity: 1;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .side-row.bump,
     .side-gain {
         animation: none;
     }
 }
 
 /* Narrow windows: no room beside the game, so the scoreboard goes underneath it. */
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
     .layout.has-sidebar {
         display: block;
+        max-width: 1100px;
     }
 
     .sidebar {
         position: static;
         width: auto;
         max-height: none;
-        margin: 0 1rem 1rem;
+        margin-top: var(--s4);
     }
 
     .sidebar-list {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
-    .side-row {
-        flex: 1 1 11rem;
+        max-width: 320px;
     }
 }
 
@@ -1232,7 +1284,7 @@ button:disabled {
 
 .rate-question {
     margin: 0;
-    font-size: 1.6rem;
+    font-size: var(--t-label);
     color: var(--muted);
 }
 
@@ -1240,62 +1292,51 @@ button:disabled {
 .rate-box {
     display: inline-flex;
     flex-direction: column;
-    gap: 0.6rem;
-}
-
-.rate-row {
-    display: flex;
-    gap: 1rem;
+    gap: var(--s1);
 }
 
 .rate-btn {
-    width: 5.5rem;
-    height: 5.5rem;
-    font-size: 2.6rem;
-    font-weight: 900;
-    color: var(--fg);
-    background: var(--panel);
-    border: 0.2rem solid var(--panel-border);
-    border-radius: 1.4rem;
-    transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    width: 88px;
+    height: 88px;
+    font-size: var(--t-lg);
+    color: var(--muted);
+    background: transparent;
+    border-radius: var(--radius-sm);
+    transition: color 0.12s, background 0.12s;
 }
 
 .rate-btn:hover:not(:disabled),
 .rate-btn:focus-visible {
-    transform: translateY(-0.2rem);
-    background: rgba(255, 110, 199, 0.25);
-    border-color: var(--accent);
-    box-shadow: 0 0 1.4rem rgba(255, 110, 199, 0.5);
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
 .rate-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: default;
 }
 
 .rate-ends {
     display: flex;
     justify-content: space-between;
-    font-size: 1rem;
     color: var(--muted);
 }
 
 .rate-status {
     min-height: 1.5em; /* keeps the layout still when a message appears */
     margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--good);
+    font-weight: 500;
+    color: var(--fg);
     overflow-wrap: anywhere;
 }
 
 .rate-status.bad {
-    color: var(--danger);
+    color: var(--accent);
 }
 
 /* ---------- Wide screens: two columns so setup fits on one projector screen ---------- */
 
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
     #setup {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -1306,8 +1347,8 @@ button:disabled {
             "players critic"
             "error   error"
             "start   start";
-        column-gap: 2rem;
-        row-gap: 0.9rem;
+        column-gap: var(--s4);
+        row-gap: var(--s3);
     }
 
     .field-players { grid-area: players; display: flex; flex-direction: column; }
@@ -1316,118 +1357,87 @@ button:disabled {
     .field-timer { grid-area: timer; }
     .field-critic { grid-area: critic; }
     #error { grid-area: error; }
-    #start { grid-area: start; }
+    #start { grid-area: start; justify-self: stretch; }
 
     .field-players textarea {
         flex: 1;
-        min-height: 8rem;
+        min-height: 192px;
     }
 }
 
-/* ---------- Short screens: shrink the imposter screens so they never scroll ---------- */
+/* ---------- Small screens ---------- */
 
-@media (max-height: 760px) {
-    .pass-text { font-size: 1.5rem; }
-    .pass-name { font-size: 3.2rem; }
-    .secret-card { padding: 1rem 1.4rem; }
-    .card-role { font-size: 1.9rem; margin-bottom: 0.3rem; }
-    .card-value { font-size: 1.5rem; }
-    .card-detail { font-size: 2.2rem; }
-    .secret-card.imposter .card-detail { font-size: 1.4rem; }
-    #pass button.primary,
-    #card button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
-
-    #discussion,
-    #vote,
-    #eliminated,
-    #result { gap: 0.6rem; }
-    .discussion-out { font-size: 1rem; }
-    .discussion-free { font-size: 1.3rem; }
-    #eliminated button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
-    .discussion-question { font-size: 2rem; }
-    .timer { font-size: 3.8rem; }
-    .timer-note { font-size: 1.2rem; }
-    .category-chip { font-size: 1.1rem; }
-    .vote-btn { padding: 0.8rem 0.8rem; font-size: 1.5rem; }
-    .result-headline { font-size: 2.4rem; }
-    .result-line,
-    .result-points { font-size: 1.15rem; }
-    .result-reveal { padding: 0.6rem 1.2rem 0.8rem; }
-    .scoreboard li { font-size: 1.05rem; padding: 0.25rem 0.8rem; }
-    #discussion button.primary,
-    #result button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
-
-    #truths,
-    #trivia { gap: 0.5rem; }
-    .truths-head .timer { font-size: 2.4rem; }
-    .truths-head .timer-note { font-size: 1.1rem; }
-    .truths-prompt { font-size: 1.1rem; }
-    .truth-card { padding: 0.7rem 0.9rem 0.8rem; gap: 0.3rem; }
-    .truth-num { width: 2rem; height: 2rem; font-size: 1.2rem; }
-    .truth-text { font-size: 1.3rem; }
-    .truth-verdict,
-    .truth-why { font-size: 0.95rem; }
-    .vote-row { padding: 0.25rem 0.6rem; }
-    .vote-name { font-size: 1.1rem; }
-    .vote-status { font-size: 0.85rem; }
-    .pick-btn { width: 2.3rem; height: 2.3rem; font-size: 1.2rem; }
-    .truths-actions button { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
-    .trivia-question { font-size: 1.7rem; }
-    .trivia-fact { font-size: 1rem; padding: 0.4rem 0.8rem; }
-    .option-card { padding: 0.5rem 0.8rem; }
-    .option-card .truth-text { font-size: 1.15rem; }
-    #triviaend { gap: 0.6rem; }
-    #triviaend button.primary { font-size: 1.3rem; padding: 0.6rem 1.2rem; }
-
-    .sidebar { width: 11.5rem; padding: 0.5rem; }
-    .sidebar-title { margin-bottom: 0.4rem; font-size: 0.85rem; }
-    .sidebar-list { gap: 0.25rem; }
-    .side-row { padding: 0.2rem 0.4rem; }
-    .side-name { font-size: 1rem; }
-    .side-total { font-size: 1.25rem; }
-
-    .rate-question { font-size: 1.25rem; }
-    .rate-btn { width: 4.2rem; height: 4.2rem; font-size: 2rem; }
-    .rate-status { font-size: 1rem; }
-
-    .behind { padding: 0.35rem 0.8rem 0.45rem; }
-    .behind-title,
-    .behind-for,
-    .behind-stat { font-size: 0.85rem; }
-    .behind-stat strong { font-size: 1rem; }
-    .behind-breakdown { font-size: 0.75rem; }
-    .spoilers { margin-top: 0.3rem; }
-    .spoilers summary { font-size: 0.85rem; }
-    .spoilers-body { max-height: 10rem; }
-}
-
-/* ---------- Narrow screens ---------- */
-
-@media (max-width: 640px) {
-    .truth-cards,
-    .trivia-options {
-        grid-template-columns: 1fr;
-    }
-
-    .rate-row {
-        gap: 0.5rem;
-    }
-
-    .rate-btn {
-        width: 3.6rem;
-        height: 3.6rem;
-        font-size: 1.8rem;
+@media (max-width: 700px) {
+    .layout {
+        padding: var(--s2);
     }
 
     .game-grid {
         grid-template-columns: 1fr;
     }
 
-    .game-card {
-        min-height: 0;
+    .truth-card {
+        grid-template-columns: var(--s4) minmax(0, 1fr);
+        column-gap: var(--s1);
+        padding: var(--s2);
     }
 
-    h1 {
-        font-size: 2.4rem;
+    .option-card .truth-num {
+        width: var(--s4);
+    }
+
+    .rate-btn {
+        width: 56px;
+        height: 56px;
+    }
+
+    .truths-actions {
+        flex-wrap: wrap;
+    }
+
+    .truths-actions button {
+        min-width: 0;
+    }
+}
+
+/* ---------- Short screens: tighten padding so the imposter screens never scroll ---------- */
+
+@media (max-height: 760px) {
+    .hero {
+        margin-bottom: var(--s3);
+    }
+
+    #pass,
+    #card,
+    #discussion,
+    #vote,
+    #result,
+    #triviaend,
+    #eliminated,
+    #rate,
+    #truths,
+    #trivia {
+        gap: var(--s1);
+    }
+
+    .secret-card.imposter {
+        padding: var(--s3) var(--s4);
+    }
+
+    .truth-card {
+        padding: var(--s1) var(--s3);
+    }
+
+    button.primary {
+        padding: var(--s1) var(--s3);
+    }
+
+    .rate-btn {
+        width: 64px;
+        height: 64px;
+    }
+
+    .game-card {
+        padding: var(--s2);
     }
 }

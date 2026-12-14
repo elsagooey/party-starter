@@ -101,8 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "discussion-timer", "discussion-note", "discussion-free",
         "discussion-vote", "vote-hint", "vote-grid", "vote-back",
         "layout", "sidebar", "sidebar-list",
-        "behind", "behind-for", "behind-drafts", "behind-score", "behind-breakdown",
-        "behind-time", "spoilers", "spoilers-body",
+        "behind", "behind-stats", "spoilers", "spoilers-body",
         "eliminated-headline", "eliminated-line", "eliminated-left", "eliminated-board",
         "eliminated-next",
         "result-headline", "result-voted", "result-imposter", "result-word", "result-points",
@@ -122,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     els.setup.addEventListener("submit", onSetupSubmit);
     els.menu.addEventListener("click", onMenuClick);
     els["edit-setup"].addEventListener("click", () => showScreen("setup"));
-    els.spoilers.addEventListener("toggle", onSpoilersToggle);
+    els.spoilers.addEventListener("click", onSpoilersToggle);
     els["failed-back"].addEventListener("click", () => showScreen("menu"));
     els.reveal.addEventListener("click", revealCard);
     els["hide-pass"].addEventListener("click", hideAndPass);
@@ -329,10 +328,6 @@ function renderSidebar(justScored = new Map()) {
         row.className = leader ? "side-row leader" : "side-row";
         row.dataset.name = entry.name;
 
-        const badge = document.createElement("span");
-        badge.className = "side-rank";
-        badge.textContent = best === 0 ? "\u2013" : leader ? "\u{1F451}" : String(rank);
-
         const name = document.createElement("span");
         name.className = "side-name";
         name.textContent = entry.name; // textContent: names are user input
@@ -341,7 +336,7 @@ function renderSidebar(justScored = new Map()) {
         total.className = "side-total";
         total.textContent = String(entry.score);
 
-        row.append(badge, name, total);
+        row.append(name, total);
 
         const gained = justScored.get(entry.name);
         if (gained) {
@@ -523,11 +518,11 @@ function showFailed(message) {
 }
 
 // ---------- Behind the scenes ----------
-// A panel on the menu describing how the last round was made: how many drafts the critic
-// reviewed, the kept draft's final score, and how long it took. The critic's written feedback
-// can quote the secret word, so it lives in a "spoilers" section that is closed by default.
-// While it is closed the feedback is not in the page at all; it is only written in when the
-// section is opened, and removed again when it closes or the menu is shown.
+// A quiet stats line at the bottom of the menu describing how the last round was made: how many
+// drafts the critic reviewed, the kept draft's final score, and how long it took. The critic's
+// written feedback can quote the secret word, so it sits behind a "Show critic notes" toggle
+// that is closed by default. While it is closed the feedback is not in the page at all; it is
+// only written in when the toggle is opened, and removed again when it closes or the menu is shown.
 
 const VERDICT_LABELS = {
     accepted: "accepted",
@@ -542,9 +537,14 @@ function roundTrace() {
     return Array.isArray(trace) ? trace.filter((entry) => entry && typeof entry === "object") : [];
 }
 
-function scoreText(scores) {
+function scoreValue(scores) {
     const average = Number(scores.average);
-    return Number.isFinite(average) ? `${average.toFixed(1)} / 10` : "n/a";
+    return Number.isFinite(average) ? average.toFixed(1) : "n/a";
+}
+
+function scoreText(scores) {
+    const value = scoreValue(scores);
+    return value === "n/a" ? value : `${value} / 10`;
 }
 
 function renderBehind() {
@@ -558,42 +558,38 @@ function renderBehind() {
     const reviewed = trace.filter((entry) => entry.scores).length;
     const scores = data.scores;
 
-    els["behind-for"].textContent = GAME_NAMES[partyState.mode] || "";
-    els["behind-drafts"].textContent = criticOn ? String(reviewed) : "0";
-
-    const breakdown = els["behind-breakdown"];
-    breakdown.hidden = true;
-    breakdown.textContent = "";
+    // One quiet line, e.g. "3 drafts · score 6.0 · 27.6s".
+    const parts = [];
     if (!criticOn) {
-        els["behind-score"].textContent = "critic off";
-    } else if (scores) {
-        els["behind-score"].textContent = scoreText(scores);
-        const parts = [`surprise ${scores.surprise}`, `fun ${scores.fun}`, `difficulty ${scores.difficulty}`];
-        if (scores.problems_found) parts.push("\u26a0 problems flagged");
-        breakdown.textContent = `(${parts.join(" \u00b7 ")})`;
-        breakdown.hidden = false;
+        parts.push("critic off");
     } else {
-        els["behind-score"].textContent = "not scored";
+        parts.push(`${reviewed} ${reviewed === 1 ? "draft" : "drafts"}`);
+        parts.push(scores ? `score ${scoreValue(scores)}` : "not scored");
     }
+    parts.push(Number.isFinite(data.seconds) ? `${data.seconds}s` : "n/a");
+    els["behind-stats"].textContent = parts.join(" \u00b7 ");
 
-    els["behind-time"].textContent = Number.isFinite(data.seconds) ? `${data.seconds}s` : "n/a";
-
-    // Nothing to put in the spoilers section when the critic was off (or wrote nothing).
+    // Nothing to put in the critic notes when the critic was off (or wrote nothing).
     els.spoilers.hidden = !trace.some((entry) => entry.feedback || entry.error);
     closeSpoilers();
     els.behind.hidden = false;
 }
 
 function closeSpoilers() {
-    els.spoilers.open = false;
+    els.spoilers.setAttribute("aria-expanded", "false");
+    els.spoilers.textContent = "Show critic notes";
+    els["spoilers-body"].hidden = true;
     els["spoilers-body"].replaceChildren();
 }
 
 function onSpoilersToggle() {
-    if (els.spoilers.open) {
+    if (els["spoilers-body"].hidden) {
+        els.spoilers.setAttribute("aria-expanded", "true");
+        els.spoilers.textContent = "Hide critic notes";
+        els["spoilers-body"].hidden = false;
         renderSpoilers();
     } else {
-        els["spoilers-body"].replaceChildren();
+        closeSpoilers();
     }
 }
 
@@ -611,7 +607,7 @@ function renderSpoilers() {
             const bits = [`Draft ${entry.draft}`];
             if (entry.scores) bits.push(scoreText(entry.scores));
             if (VERDICT_LABELS[entry.verdict]) bits.push(VERDICT_LABELS[entry.verdict]);
-            if (entry.kept) bits.push("\u2713 kept");
+            if (entry.kept) bits.push("kept");
             head.textContent = bits.join(" \u00b7 ");
             block.append(head);
 
@@ -620,7 +616,7 @@ function renderSpoilers() {
                 detail.className = "spoiler-scores";
                 const s = entry.scores;
                 const parts = [`surprise ${s.surprise}`, `fun ${s.fun}`, `difficulty ${s.difficulty}`];
-                if (s.problems_found) parts.push("\u26a0 problems flagged");
+                if (s.problems_found) parts.push("problems flagged");
                 detail.textContent = parts.join(" \u00b7 ");
                 block.append(detail);
             }
@@ -836,7 +832,7 @@ function voteOut(votedIndex) {
     game.out.push(votedIndex);
 
     const left = game.players.filter((_, i) => game.alive[i]);
-    els["eliminated-headline"].textContent = `\u{1F6AA} ${name} is out`;
+    els["eliminated-headline"].textContent = `${name} is out`;
     els["eliminated-line"].textContent = `${name} was not the imposter.`;
     els["eliminated-left"].textContent =
         `${left.length} players left. The imposter is still among you.`;
@@ -885,7 +881,7 @@ function finishVote(votedIndex) {
     awardPoints(players.map((name, i) => [name, gains[i]]));
 
     const headline = els["result-headline"];
-    headline.textContent = caught ? "\u{1F389} Caught!" : "\u{1F608} The imposter got away!";
+    headline.textContent = caught ? "Caught!" : "The imposter got away!";
     headline.classList.toggle("caught", caught);
     headline.classList.toggle("escaped", !caught);
     const earlier = game.out.map((i) => players[i]);
@@ -1146,7 +1142,7 @@ function onPickClick(event) {
     updateTruthsPrompt();
 }
 
-// Show the lie (red) and the truths (green) with their explanations, and give
+// Mark the lie (orange border, "LIE") and the truths ("TRUE") with their explanations, and give
 // POINTS_LIE_SPOTTED to every player who picked the lie. Players who did not vote get 0.
 function revealTruths() {
     const game = truthsGame;
@@ -1166,7 +1162,7 @@ function revealTruths() {
         const isLie = i === lie;
         card.classList.add(isLie ? "lie" : "truth");
         const verdict = card.querySelector(".truth-verdict");
-        verdict.textContent = isLie ? "\u2717 The lie" : "\u2713 Truth"; // text, not just colour
+        verdict.textContent = isLie ? "LIE" : "TRUE"; // text, not just colour
         verdict.hidden = false;
         const why = card.querySelector(".truth-why");
         why.textContent = round.explanations[i];
@@ -1186,8 +1182,8 @@ function revealTruths() {
             pick === null
                 ? `No vote \u00b7 ${total} total`
                 : right
-                  ? `\u2713 +${POINTS_LIE_SPOTTED} \u00b7 ${total} total`
-                  : `\u2717 +0 \u00b7 ${total} total`;
+                  ? `Spotted it +${POINTS_LIE_SPOTTED} \u00b7 ${total} total`
+                  : `Missed +0 \u00b7 ${total} total`;
         status.hidden = false;
     });
 
@@ -1316,7 +1312,7 @@ function onTriviaPick(event) {
     updateTriviaPrompt();
 }
 
-// Show the right answer (green, the rest dimmed) and the fun fact, and give
+// Mark the right answer (orange border, the rest dimmed) and show the fun fact, and give
 // POINTS_TRIVIA_CORRECT to every player who picked it. Players who did not answer get 0.
 function revealTrivia() {
     const game = triviaGame;
@@ -1346,7 +1342,7 @@ function revealTrivia() {
         card.classList.add(isRight ? "truth" : "dim");
         if (isRight) {
             const verdict = card.querySelector(".truth-verdict");
-            verdict.textContent = "\u2713 Correct"; // text, not just colour
+            verdict.textContent = "Correct"; // text, not just colour
             verdict.hidden = false;
         }
     });
@@ -1364,13 +1360,13 @@ function revealTrivia() {
             pick === null
                 ? `No answer \u00b7 ${total} total`
                 : correct
-                  ? `\u2713 +${POINTS_TRIVIA_CORRECT} \u00b7 ${total} total`
-                  : `\u2717 +0 \u00b7 ${total} total`;
+                  ? `Correct +${POINTS_TRIVIA_CORRECT} \u00b7 ${total} total`
+                  : `Wrong +0 \u00b7 ${total} total`;
         status.hidden = false;
     });
 
     if (isText(question.fun_fact)) {
-        els["trivia-fact"].textContent = `\u{1F4A1} ${question.fun_fact}`;
+        els["trivia-fact"].textContent = `Fun fact: ${question.fun_fact}`;
         els["trivia-fact"].hidden = false;
     }
     els["trivia-prompt"].textContent =
@@ -1408,10 +1404,10 @@ function finishTrivia() {
     if (best === 0) {
         headline = "Nobody got one right!";
     } else if (winners.length === 1) {
-        headline = `\u{1F3C6} ${winners[0]} wins!`;
+        headline = `${winners[0]} wins!`;
     } else {
         const lastWinner = winners[winners.length - 1];
-        headline = `\u{1F3C6} ${winners.slice(0, -1).join(", ")} & ${lastWinner} tie!`;
+        headline = `${winners.slice(0, -1).join(", ")} & ${lastWinner} tie!`;
     }
     els["triviaend-headline"].textContent = headline;
     els["triviaend-sub"].textContent =
